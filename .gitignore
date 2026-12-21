@@ -9,3 +9,10 @@ tests/output/
 .ruff_cache/
 .pytest_cache/
 node.zip
+
+# Documentation images live in tensorforger/assets. Template previews are local.
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.gif

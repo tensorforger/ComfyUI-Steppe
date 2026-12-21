@@ -1,0 +1,1126 @@
+{
+  "id": "36622a6a-bd98-524b-b2a8-165988a5cd5b",
+  "revision": 0,
+  "last_node_id": 42,
+  "last_link_id": 14,
+  "nodes": [
+    {
+      "id": 3,
+      "type": "VAELoader",
+      "pos": [
+        497,
+        107
+      ],
+      "size": [
+        418,
+        58
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            2,
+            13
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader",
+        "models": [
+          {
+            "name": "qwen_image_vae.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors",
+            "directory": "vae"
+          }
+        ]
+      },
+      "widgets_values": [
+        "qwen_image_vae.safetensors"
+      ],
+      "widgets_values_named": {
+        "vae_name": "qwen_image_vae.safetensors"
+      }
+    },
+    {
+      "id": 12,
+      "type": "VAEEncode",
+      "pos": [
+        665,
+        336
+      ],
+      "size": [
+        263,
+        46
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "pixels",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            4,
+            11
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEEncode"
+      }
+    },
+    {
+      "id": 16,
+      "type": "LoadImage",
+      "pos": [
+        30,
+        107
+      ],
+      "size": [
+        418,
+        696
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "steppe_herd.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "steppe_herd.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 20,
+      "type": "SteppeLoadAyVAE",
+      "pos": [
+        1971,
+        105
+      ],
+      "size": [
+        389,
+        82
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "ayvae",
+          "type": "AYVAE",
+          "links": [
+            7
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SteppeLoadAyVAE",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        "ayvae_2d.safetensors",
+        "auto"
+      ],
+      "widgets_values_named": {
+        "vae_name": "ayvae_2d.safetensors",
+        "dtype": "auto"
+      }
+    },
+    {
+      "id": 21,
+      "type": "SteppeLoadTranslator",
+      "pos": [
+        1076,
+        105
+      ],
+      "size": [
+        411,
+        106
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "translator",
+          "type": "STEPPE_TRANSLATOR",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "title": "Load Translator   /   AyVAE",
+      "properties": {
+        "Node name for S&R": "SteppeLoadTranslator",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        "steppe_wan_2_1_to_ayvae_2d_100M_1step.safetensors",
+        "auto",
+        false
+      ],
+      "widgets_values_named": {
+        "model_name": "steppe_wan_2_1_to_ayvae_2d_100M_1step.safetensors",
+        "dtype": "auto",
+        "compile": false
+      }
+    },
+    {
+      "id": 22,
+      "type": "SteppeTranslateLatent",
+      "pos": [
+        1119,
+        337
+      ],
+      "size": [
+        323,
+        174
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "translator",
+          "type": "STEPPE_TRANSLATOR",
+          "link": 3
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "title": "Translate   /   same size",
+      "properties": {
+        "Node name for S&R": "SteppeTranslateLatent",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        -1,
+        1,
+        0,
+        917,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "hff": -1,
+        "guidance": 1,
+        "steps": 0,
+        "seed": 917,
+        "control_after_generate": "fixed"
+      },
+      "color": "#204340",
+      "bgcolor": "#1c3334"
+    },
+    {
+      "id": 24,
+      "type": "SteppeLoadUpscaler",
+      "pos": [
+        1528,
+        105
+      ],
+      "size": [
+        401,
+        130
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "upscaler",
+          "type": "STEPPE_UPSCALER",
+          "links": [
+            5
+          ]
+        }
+      ],
+      "title": "Load Upscaler   /   500M",
+      "properties": {
+        "Node name for S&R": "SteppeLoadUpscaler",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        "steppe_ayvae_2d_500M_1step.safetensors",
+        "auto",
+        false,
+        "auto"
+      ],
+      "widgets_values_named": {
+        "model_name": "steppe_ayvae_2d_500M_1step.safetensors",
+        "dtype": "auto",
+        "compile": false,
+        "h3_tiling": "auto"
+      }
+    },
+    {
+      "id": 25,
+      "type": "SteppeUpscaleLatent",
+      "pos": [
+        1559,
+        337
+      ],
+      "size": [
+        336,
+        222
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "upscaler",
+          "type": "STEPPE_UPSCALER",
+          "link": 5
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            8
+          ]
+        }
+      ],
+      "title": "Upscale   /   2×",
+      "properties": {
+        "Node name for S&R": "SteppeUpscaleLatent",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        true,
+        false,
+        -1,
+        1,
+        0,
+        132,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "spatial": true,
+        "temporal": false,
+        "hff": -1,
+        "guidance": 1,
+        "steps": 0,
+        "seed": 132,
+        "control_after_generate": "fixed"
+      },
+      "color": "#584021",
+      "bgcolor": "#392e20"
+    },
+    {
+      "id": 27,
+      "type": "SteppeAyVAEDecode",
+      "pos": [
+        2015,
+        337
+      ],
+      "size": [
+        301,
+        198
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "ayvae",
+          "type": "AYVAE",
+          "link": 7
+        },
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            9
+          ]
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "title": "Decode   /   AyVAE High",
+      "properties": {
+        "Node name for S&R": "SteppeAyVAEDecode",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        "high",
+        false,
+        true,
+        0,
+        false,
+        false,
+        ""
+      ],
+      "widgets_values_named": {
+        "effort": "high",
+        "decode_alpha": false,
+        "tiled": true,
+        "tile_size": 0,
+        "compile": false,
+        "preview": false,
+        "live_preview_dom": ""
+      },
+      "color": "#423553",
+      "bgcolor": "#30263e"
+    },
+    {
+      "id": 28,
+      "type": "SaveImage",
+      "pos": [
+        2400,
+        105
+      ],
+      "size": [
+        512,
+        479
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 9
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "Save   /   Steppe 2.0    ·    1280 × 1600",
+      "properties": {},
+      "widgets_values": [
+        "Steppe/herd_steppe_2x_v2"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "Steppe/herd_v2"
+      }
+    },
+    {
+      "id": 34,
+      "type": "SteppeLoadUpscaler",
+      "pos": [
+        1528,
+        767
+      ],
+      "size": [
+        401,
+        130
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "upscaler",
+          "type": "STEPPE_UPSCALER",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "title": "Load Upscaler   /   200M",
+      "properties": {
+        "Node name for S&R": "SteppeLoadUpscaler",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        "steppe_wan_2_1_200M_1step.safetensors",
+        "auto",
+        false,
+        "auto"
+      ],
+      "widgets_values_named": {
+        "model_name": "steppe_wan_2_1_200M_1step.safetensors",
+        "dtype": "auto",
+        "compile": false,
+        "h3_tiling": "auto"
+      }
+    },
+    {
+      "id": 35,
+      "type": "SteppeUpscaleLatent",
+      "pos": [
+        1559,
+        999
+      ],
+      "size": [
+        336,
+        222
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "upscaler",
+          "type": "STEPPE_UPSCALER",
+          "link": 10
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 11
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            12
+          ]
+        }
+      ],
+      "title": "Upscale   /   2×",
+      "properties": {
+        "Node name for S&R": "SteppeUpscaleLatent",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        true,
+        false,
+        -1,
+        1,
+        0,
+        132,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "spatial": true,
+        "temporal": false,
+        "hff": -1,
+        "guidance": 1,
+        "steps": 0,
+        "seed": 132,
+        "control_after_generate": "fixed"
+      },
+      "color": "#584021",
+      "bgcolor": "#392e20"
+    },
+    {
+      "id": 37,
+      "type": "VAEDecode",
+      "pos": [
+        2015,
+        999
+      ],
+      "size": [
+        301,
+        46
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 12
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 13
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            14
+          ]
+        }
+      ],
+      "title": "Decode   /   Wan 2.1",
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      }
+    },
+    {
+      "id": 38,
+      "type": "SaveImage",
+      "pos": [
+        2400,
+        767
+      ],
+      "size": [
+        512,
+        479
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "Save   /   Steppe 1.x    ·    1280 × 1600",
+      "properties": {},
+      "widgets_values": [
+        "Steppe/herd_steppe_2x_v1"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "Steppe/herd_v1"
+      }
+    },
+    {
+      "id": 39,
+      "type": "MarkdownNote",
+      "pos": [
+        1076,
+        767
+      ],
+      "size": [
+        411,
+        152
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "One shared latent",
+      "properties": {},
+      "widgets_values": [
+        "The lower branch stays in **Wan 2.1**. Both upscalers receive the same seed. The 2.0 branch also uses a translator before it doubles the resolution."
+      ],
+      "widgets_values_named": {
+        "text": "The lower branch stays in **Wan 2.1**. Both upscalers receive the same seed. The 2.0 branch also uses a translator before it doubles the resolution."
+      },
+      "color": "#2c353f",
+      "bgcolor": "#21272f"
+    },
+    {
+      "id": 40,
+      "type": "MarkdownNote",
+      "pos": [
+        1971,
+        767
+      ],
+      "size": [
+        389,
+        152
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Use the same VAE",
+      "properties": {},
+      "widgets_values": [
+        "This branch decodes with the Wan 2.1 VAE from the input group. Keep the red **VAE** cable connected to the decoder."
+      ],
+      "widgets_values_named": {
+        "text": "This branch decodes with the Wan 2.1 VAE from the input group. Keep the red **VAE** cable connected to the decoder."
+      },
+      "color": "#2c353f",
+      "bgcolor": "#21272f"
+    },
+    {
+      "id": 41,
+      "type": "MarkdownNote",
+      "pos": [
+        485,
+        470
+      ],
+      "size": [
+        423,
+        308
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Source files",
+      "properties": {},
+      "widgets_values": [
+        "Open the [sample PNG](https://huggingface.co/TensorForger/Steppe-Wan2.1-to-AyVAE-2D/resolve/main/examples/steppe_herd.png) in **Load Image** or use your own photo.\n\nSave the following in **ComfyUI/models/vae/**.\n\n- [qwen_image_vae.safetensors](https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors)\n\nThe Steppe loaders fetch their own weights on first use."
+      ],
+      "widgets_values_named": {
+        "text": "Open the [sample PNG](https://huggingface.co/TensorForger/Steppe-Wan2.1-to-AyVAE-2D/resolve/main/examples/steppe_herd.png) in **Load Image** or use your own photo.\n\nSave the following in **ComfyUI/models/vae/**.\n\n- [qwen_image_vae.safetensors](https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors)\n\nThe Steppe loaders fetch their own weights on first use."
+      },
+      "color": "#2c353f",
+      "bgcolor": "#21272f"
+    },
+    {
+      "id": 42,
+      "type": "MarkdownNote",
+      "pos": [
+        30,
+        913
+      ],
+      "size": [
+        874,
+        307
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Comparing the two routes",
+      "properties": {},
+      "widgets_values": [
+        "### Wan 2.1    ·    640 × 800 → 1280 × 1600\n\nThe encoder runs once. Both paths use one-step models, **hff = -1**, **guidance = 1** and matching upscaler seeds. Compare the saved PNGs at the same zoom.\n\n- **Steppe 2.0** · 100M translator → AyVAE 500M upscaler → AyVAE High\n- **Steppe 1.x** · Wan 2.1 200M upscaler → Wan 2.1 VAE\n\nTo use a generator, connect the final **Wan 2.1** latent from a sampler to both paths in place of **VAE Encode**.\n\nCropped and resized from [Axis-V1](https://huggingface.co/datasets/refine-axis/axis-v1_1k/blob/main/Animals_Photo/animals_038.jpg) by refine-axis · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)."
+      ],
+      "widgets_values_named": {
+        "text": "### Wan 2.1    ·    640 × 800 → 1280 × 1600\n\nThe encoder runs once. Both paths use one-step models, **hff = -1**, **guidance = 1** and matching upscaler seeds. Compare the saved PNGs at the same zoom.\n\n- **Steppe 2.0** · 100M translator → AyVAE 500M upscaler → AyVAE High\n- **Steppe 1.x** · Wan 2.1 200M upscaler → Wan 2.1 VAE\n\nTo use a generator, connect the final **Wan 2.1** latent from a sampler to both paths in place of **VAE Encode**.\n\nCropped and resized from [Axis-V1](https://huggingface.co/datasets/refine-axis/axis-v1_1k/blob/main/Animals_Photo/animals_038.jpg) by refine-axis · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)."
+      },
+      "color": "#2c353f",
+      "bgcolor": "#21272f"
+    }
+  ],
+  "links": [
+    [
+      1,
+      16,
+      0,
+      12,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      3,
+      0,
+      12,
+      1,
+      "VAE"
+    ],
+    [
+      3,
+      21,
+      0,
+      22,
+      0,
+      "STEPPE_TRANSLATOR"
+    ],
+    [
+      4,
+      12,
+      0,
+      22,
+      1,
+      "LATENT"
+    ],
+    [
+      5,
+      24,
+      0,
+      25,
+      0,
+      "STEPPE_UPSCALER"
+    ],
+    [
+      6,
+      22,
+      0,
+      25,
+      1,
+      "LATENT"
+    ],
+    [
+      7,
+      20,
+      0,
+      27,
+      0,
+      "AYVAE"
+    ],
+    [
+      8,
+      25,
+      0,
+      27,
+      1,
+      "LATENT"
+    ],
+    [
+      9,
+      27,
+      0,
+      28,
+      0,
+      "IMAGE"
+    ],
+    [
+      10,
+      34,
+      0,
+      35,
+      0,
+      "STEPPE_UPSCALER"
+    ],
+    [
+      11,
+      12,
+      0,
+      35,
+      1,
+      "LATENT"
+    ],
+    [
+      12,
+      35,
+      0,
+      37,
+      0,
+      "LATENT"
+    ],
+    [
+      13,
+      3,
+      0,
+      37,
+      1,
+      "VAE"
+    ],
+    [
+      14,
+      37,
+      0,
+      38,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "Input   /   Wan 2.1 VAE",
+      "color": "#567ba2",
+      "bounding": [
+        0,
+        0,
+        1000,
+        1286
+      ],
+      "font_size": 25,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Steppe 2.0   /   Translate to AyVAE, upscale and decode",
+      "color": "#438c89",
+      "bounding": [
+        1040,
+        0,
+        1905,
+        624
+      ],
+      "font_size": 25,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Steppe 1.x   /   Upscale in Wan 2.1",
+      "color": "#b98439",
+      "bounding": [
+        1040,
+        662,
+        1905,
+        624
+      ],
+      "font_size": 25,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.6112,
+      "offset": [
+        128,
+        190
+      ]
+    },
+    "linkExtensions": [
+      {
+        "id": 1,
+        "parentId": 2
+      },
+      {
+        "id": 2,
+        "parentId": 6
+      },
+      {
+        "id": 11,
+        "parentId": 10
+      },
+      {
+        "id": 13,
+        "parentId": 16
+      }
+    ],
+    "reroutes": [
+      {
+        "id": 1,
+        "pos": [
+          475,
+          173
+        ],
+        "linkIds": [
+          1
+        ]
+      },
+      {
+        "id": 2,
+        "parentId": 1,
+        "pos": [
+          534,
+          336
+        ],
+        "linkIds": [
+          1
+        ]
+      },
+      {
+        "id": 3,
+        "pos": [
+          937,
+          140
+        ],
+        "linkIds": [
+          2
+        ]
+      },
+      {
+        "id": 4,
+        "parentId": 3,
+        "pos": [
+          937,
+          252
+        ],
+        "linkIds": [
+          2
+        ]
+      },
+      {
+        "id": 5,
+        "parentId": 4,
+        "pos": [
+          630,
+          260
+        ],
+        "linkIds": [
+          2
+        ]
+      },
+      {
+        "id": 6,
+        "parentId": 5,
+        "pos": [
+          631,
+          363
+        ],
+        "linkIds": [
+          2
+        ]
+      },
+      {
+        "id": 7,
+        "pos": [
+          979,
+          376
+        ],
+        "linkIds": [
+          11
+        ]
+      },
+      {
+        "id": 8,
+        "parentId": 7,
+        "pos": [
+          1019,
+          448
+        ],
+        "linkIds": [
+          11
+        ]
+      },
+      {
+        "id": 9,
+        "parentId": 8,
+        "pos": [
+          1019,
+          1005
+        ],
+        "linkIds": [
+          11
+        ]
+      },
+      {
+        "id": 10,
+        "parentId": 9,
+        "pos": [
+          1406,
+          1038
+        ],
+        "linkIds": [
+          11
+        ]
+      },
+      {
+        "id": 11,
+        "pos": [
+          950,
+          142
+        ],
+        "linkIds": [
+          13
+        ]
+      },
+      {
+        "id": 12,
+        "parentId": 11,
+        "pos": [
+          959,
+          215
+        ],
+        "linkIds": [
+          13
+        ]
+      },
+      {
+        "id": 13,
+        "parentId": 12,
+        "pos": [
+          959,
+          603
+        ],
+        "linkIds": [
+          13
+        ]
+      },
+      {
+        "id": 14,
+        "parentId": 13,
+        "pos": [
+          981,
+          636
+        ],
+        "linkIds": [
+          13
+        ]
+      },
+      {
+        "id": 15,
+        "parentId": 14,
+        "pos": [
+          1950,
+          636
+        ],
+        "linkIds": [
+          13
+        ]
+      },
+      {
+        "id": 16,
+        "parentId": 15,
+        "pos": [
+          1950,
+          1002
+        ],
+        "linkIds": [
+          13
+        ]
+      }
+    ],
+    "frontendVersion": "1.59.11"
+  },
+  "version": 0.4
+}

@@ -1,0 +1,674 @@
+{
+  "id": "2509fd5d-e490-5a9e-92f2-b0e952593925",
+  "revision": 0,
+  "last_node_id": 10,
+  "last_link_id": 11,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        30,
+        527
+      ],
+      "size": [
+        321,
+        625
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "steppe_cloth.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "steppe_cloth.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 2,
+      "type": "SteppeLoadAyVAE",
+      "pos": [
+        30,
+        110
+      ],
+      "size": [
+        321,
+        82
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "ayvae",
+          "type": "AYVAE",
+          "links": [
+            1,
+            3,
+            5,
+            7
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SteppeLoadAyVAE",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        "ayvae_2d.safetensors",
+        "auto"
+      ],
+      "widgets_values_named": {
+        "vae_name": "ayvae_2d.safetensors",
+        "dtype": "auto"
+      }
+    },
+    {
+      "id": 3,
+      "type": "SteppeAyVAEEncode",
+      "pos": [
+        421,
+        509
+      ],
+      "size": [
+        320,
+        170
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "ayvae",
+          "type": "AYVAE",
+          "link": 1
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "name": "mask",
+          "shape": 7,
+          "type": "MASK",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            4,
+            6,
+            8
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SteppeAyVAEEncode",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        false,
+        true,
+        0,
+        false
+      ],
+      "widgets_values_named": {
+        "encode_alpha": false,
+        "tiled": true,
+        "tile_size": 0,
+        "compile": false
+      }
+    },
+    {
+      "id": 4,
+      "type": "SteppeAyVAEDecode",
+      "pos": [
+        876,
+        110
+      ],
+      "size": [
+        318,
+        198
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "ayvae",
+          "type": "AYVAE",
+          "link": 3
+        },
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            9
+          ]
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "title": "Low   /   Quick preview",
+      "properties": {
+        "Node name for S&R": "SteppeAyVAEDecode",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        "low",
+        false,
+        true,
+        0,
+        false,
+        false,
+        ""
+      ],
+      "widgets_values_named": {
+        "effort": "low",
+        "decode_alpha": false,
+        "tiled": true,
+        "tile_size": 0,
+        "compile": false,
+        "preview": false,
+        "live_preview_dom": ""
+      },
+      "color": "#423553",
+      "bgcolor": "#30263e"
+    },
+    {
+      "id": 5,
+      "type": "SteppeAyVAEDecode",
+      "pos": [
+        876,
+        499
+      ],
+      "size": [
+        318,
+        198
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "ayvae",
+          "type": "AYVAE",
+          "link": 5
+        },
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            10
+          ]
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "title": "Medium   /   Fast decode",
+      "properties": {
+        "Node name for S&R": "SteppeAyVAEDecode",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        "medium",
+        false,
+        true,
+        0,
+        false,
+        false,
+        ""
+      ],
+      "widgets_values_named": {
+        "effort": "medium",
+        "decode_alpha": false,
+        "tiled": true,
+        "tile_size": 0,
+        "compile": false,
+        "preview": false,
+        "live_preview_dom": ""
+      },
+      "color": "#423553",
+      "bgcolor": "#30263e"
+    },
+    {
+      "id": 6,
+      "type": "SteppeAyVAEDecode",
+      "pos": [
+        876,
+        888
+      ],
+      "size": [
+        318,
+        198
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "ayvae",
+          "type": "AYVAE",
+          "link": 7
+        },
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            11
+          ]
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "title": "High   /   Full detail",
+      "properties": {
+        "Node name for S&R": "SteppeAyVAEDecode",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        "high",
+        false,
+        true,
+        0,
+        false,
+        false,
+        ""
+      ],
+      "widgets_values_named": {
+        "effort": "high",
+        "decode_alpha": false,
+        "tiled": true,
+        "tile_size": 0,
+        "compile": false,
+        "preview": false,
+        "live_preview_dom": ""
+      },
+      "color": "#423553",
+      "bgcolor": "#30263e"
+    },
+    {
+      "id": 7,
+      "type": "SaveImage",
+      "pos": [
+        1250,
+        110
+      ],
+      "size": [
+        363,
+        331
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 9
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "Save   /   Low",
+      "properties": {},
+      "widgets_values": [
+        "Steppe/embroidered_turban_low"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "Steppe/cloth_low"
+      }
+    },
+    {
+      "id": 8,
+      "type": "SaveImage",
+      "pos": [
+        1250,
+        499
+      ],
+      "size": [
+        363,
+        331
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 10
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "Save   /   Medium",
+      "properties": {},
+      "widgets_values": [
+        "Steppe/embroidered_turban_medium"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "Steppe/cloth_medium"
+      }
+    },
+    {
+      "id": 9,
+      "type": "SaveImage",
+      "pos": [
+        1250,
+        888
+      ],
+      "size": [
+        363,
+        331
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 11
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "Save   /   High",
+      "properties": {},
+      "widgets_values": [
+        "Steppe/embroidered_turban_high"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "Steppe/cloth_high"
+      }
+    },
+    {
+      "id": 10,
+      "type": "MarkdownNote",
+      "pos": [
+        415,
+        820
+      ],
+      "size": [
+        327,
+        278
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Compare the details",
+      "properties": {},
+      "widgets_values": [
+        "Use your own image or [download the example PNG](https://huggingface.co/TensorForger/AyVAE-2D/resolve/main/examples/steppe_cloth.png) and open it with **Load Image**.\n\nCompare a fine edge in the saved PNGs at 100% zoom. All three decoders see exactly the same latent.\n\nOpacity is off. For a transparent image, connect the mask and turn on encode_alpha and decode_alpha."
+      ],
+      "widgets_values_named": {
+        "text": "Use your own image or [download the example PNG](https://huggingface.co/TensorForger/AyVAE-2D/resolve/main/examples/steppe_cloth.png) and open it with **Load Image**.\n\nCompare a fine edge in the saved PNGs at 100% zoom. All three decoders see exactly the same latent.\n\nOpacity is off. For a transparent image, connect the mask and turn on encode_alpha and decode_alpha."
+      },
+      "color": "#2c353f",
+      "bgcolor": "#21272f"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "AYVAE"
+    ],
+    [
+      2,
+      1,
+      0,
+      3,
+      1,
+      "IMAGE"
+    ],
+    [
+      3,
+      2,
+      0,
+      4,
+      0,
+      "AYVAE"
+    ],
+    [
+      4,
+      3,
+      0,
+      4,
+      1,
+      "LATENT"
+    ],
+    [
+      5,
+      2,
+      0,
+      5,
+      0,
+      "AYVAE"
+    ],
+    [
+      6,
+      3,
+      0,
+      5,
+      1,
+      "LATENT"
+    ],
+    [
+      7,
+      2,
+      0,
+      6,
+      0,
+      "AYVAE"
+    ],
+    [
+      8,
+      3,
+      0,
+      6,
+      1,
+      "LATENT"
+    ],
+    [
+      9,
+      4,
+      0,
+      7,
+      0,
+      "IMAGE"
+    ],
+    [
+      10,
+      5,
+      0,
+      8,
+      0,
+      "IMAGE"
+    ],
+    [
+      11,
+      6,
+      0,
+      9,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "01   /   RGB input",
+      "color": "#567ba2",
+      "bounding": [
+        0,
+        0,
+        774,
+        1270
+      ],
+      "font_size": 25,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "02   /   Decode one latent at three effort levels",
+      "color": "#438c89",
+      "bounding": [
+        814,
+        0,
+        835,
+        1270
+      ],
+      "font_size": 25,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.626,
+      "offset": [
+        264,
+        185
+      ]
+    },
+    "linkExtensions": [
+      {
+        "id": 5,
+        "parentId": 2
+      },
+      {
+        "id": 7,
+        "parentId": 4
+      }
+    ],
+    "reroutes": [
+      {
+        "id": 1,
+        "pos": [
+          781,
+          121
+        ],
+        "linkIds": [
+          5
+        ]
+      },
+      {
+        "id": 2,
+        "parentId": 1,
+        "pos": [
+          798,
+          492
+        ],
+        "linkIds": [
+          5
+        ]
+      },
+      {
+        "id": 3,
+        "pos": [
+          781,
+          121
+        ],
+        "linkIds": [
+          7
+        ]
+      },
+      {
+        "id": 4,
+        "parentId": 3,
+        "pos": [
+          798,
+          881
+        ],
+        "linkIds": [
+          7
+        ]
+      }
+    ],
+    "frontendVersion": "1.59.11"
+  },
+  "version": 0.4
+}

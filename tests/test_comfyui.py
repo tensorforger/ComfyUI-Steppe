@@ -98,7 +98,7 @@ def main() -> None:
         for name, space in steppe_nodes.LATENT_SPACES.items()
         if steppe_nodes.matches_latent_space(latent["samples"], space)
     )
-    if any(entry.source_latent_space == space_name for entry in catalog.values()):
+    if space_name == "h3_image":
         check_translators(mappings, steppe_nodes, comfy_nodes, vae, latent, image, space_name, arguments.target_vae)
         return
     released = [name for name in model_names if name in catalog and catalog[name].latent_space == space_name]
@@ -205,7 +205,7 @@ def check_translators(mappings, steppe_nodes, comfy_nodes, vae, latent, image, s
     save_image(native.reshape(1, *native.shape[-3:]), f"{space_name}_native.png")
     (decoder,) = comfy_nodes.VAELoader().load_vae(target_vae)
     simple, advanced = mappings["SteppeTranslateLatent"](), mappings["SteppeTranslateLatentAdvanced"]()
-    released = [name for name in translator_names if name in catalog and catalog[name].source_latent_space == space_name]
+    released = [name for name in translator_names if name in catalog and catalog[name].source_latent_space == space_name and catalog[name].latent_space == "flux_2"]
     translated = None
     for model_name in released:
         (translator,) = mappings["SteppeLoadTranslator"]().load(model_name, "auto")

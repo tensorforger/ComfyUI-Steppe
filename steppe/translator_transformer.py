@@ -59,20 +59,17 @@ class LinearBase(nn.Module):
         return functional.pixel_shuffle(functional.conv2d(padded, self.weight.float(), self.bias.float()), SCALE)
 
 
-class SteppeFluxTranslator(nn.Module):
-    """
-    Velocity model of the residual flow on unpacked, batch norm normalized FLUX.2 latents (32 channels), conditioned
-    on source latents of `source_channels` channels on the 2x coarser grid. `guided` adds the distilled guidance
-    condition of the single step students.
-    """
+class ImageTransformer(nn.Module):
+    """Row-banded velocity predictor with a source grid at half the residual resolution."""
 
     def __init__(self, config: FluxTransformerConfig, source_channels: int, guided: bool) -> None:
         super().__init__()
         dim = config.width
+        channels = len(config.residual_std)
         self.config = config
         self.guided = guided
         self.conditioning = ConditioningEncoder(config.condition_dim, guided)
-        self.input_conv = nn.Conv2d(2 * LATENT_CHANNELS, dim, 3, padding=1)
+        self.input_conv = nn.Conv2d(2 * channels, dim, 3, padding=1)
         self.source_encoder = SourceEncoder(
             config.source_encoder_width, dim, config.source_encoder_blocks, input_channels=source_channels
         )
@@ -81,12 +78,7 @@ class SteppeFluxTranslator(nn.Module):
         )
         self.output_modulation = nn.Sequential(nn.SiLU(), nn.Linear(config.condition_dim, 2 * dim))
         self.output_norm = nn.LayerNorm(dim, elementwise_affine=False, eps=1e-6)
-        self.output = nn.Linear(dim, LATENT_CHANNELS)
-        self.linear_base = LinearBase(source_channels)
-        self.register_buffer("residual_mean", torch.zeros(1, LATENT_CHANNELS, 1, 1))
-        self.register_buffer(
-            "residual_std", torch.tensor(config.residual_std, dtype=torch.float32).view(1, LATENT_CHANNELS, 1, 1)
-        )
+        self.output = nn.Linear(dim, channels)
 
     @property
     def dtype(self) -> torch.dtype:
@@ -99,15 +91,9 @@ class SteppeFluxTranslator(nn.Module):
         """
         return activation_bytes(self.config, self.dtype, height * width, self.guided)
 
-    def from_residual(self, residual: torch.Tensor, latents_base: torch.Tensor) -> torch.Tensor:
-        """
-        args:
-            residual: [N, 32, H, W]
-            latents_base: [N, 32, H, W], output of linear_base
-        returns:
-            latents: [N, 32, H, W], normalized FLUX.2 latents, dtype: torch.float32
-        """
-        return latents_base + self.residual_mean.float() + self.residual_std.float() * residual.float()
+    def embed(self, stacked: torch.Tensor, source: torch.Tensor) -> torch.Tensor:
+        """Stacked residual and base [N,2C,H,W], half-grid source to [N,H,W,D] tokens."""
+        return embed_tokens(self.input_conv, self.source_encoder, stacked, source)
 
     def forward(
         self,
@@ -121,26 +107,50 @@ class SteppeFluxTranslator(nn.Module):
     ) -> torch.Tensor:
         """
         args:
-            noisy_residual: [N, 32, H, W], H and W multiples of WINDOW_SIZE
+            noisy_residual: [N, C, H, W], H and W multiples of WINDOW_SIZE
             sigmas: [N], values: [0...1], 1 is pure noise
             latents_source: [N, C_source, H / 2, W / 2], normalized source latents
-            latents_base: [N, 32, H, W], output of linear_base
+            latents_base: [N, C, H, W], output of linear_base
             hff: [N], values: [0...1]
             hff_mask: [N], dtype: torch.bool, False = null hff embedding
             guidance: [N], >= 1, only for guided (single step) models
         returns:
-            velocity: [N, 32, H, W] (noise - residual), dtype: model dtype
+            velocity: [N, C, H, W] (noise - residual), dtype: model dtype
         """
         height, width = noisy_residual.shape[2:]
         assert (SCALE * latents_source.shape[2], SCALE * latents_source.shape[3]) == (height, width)
         condition = self.conditioning(sigmas, hff, hff_mask, guidance)
-        stacked = torch.cat([noisy_residual, latents_base.to(noisy_residual.dtype)], dim=1)  # [N, 64, H, W]
-        tokens = embed_tokens(
-            self.input_conv, self.source_encoder, stacked, latents_source.to(noisy_residual.dtype)
-        )  # [N, H, W, D]
+        stacked = torch.cat([noisy_residual, latents_base.to(noisy_residual.dtype)], dim=1)  # [N, 2C, H, W]
+        tokens = self.embed(stacked, latents_source.to(noisy_residual.dtype))
         del stacked
         shift_mask = shifted_window_mask(height, width, WINDOW_SIZE // 2, tokens.device)
         for block in self.blocks:
             tokens = block(tokens, condition, shift_mask)
         velocity = project_output(tokens, condition, self.output_modulation, self.output_norm, self.output)
         return velocity.permute(0, 3, 1, 2)
+
+
+class SteppeFluxTranslator(ImageTransformer):
+    """
+    Velocity model of the residual flow on unpacked, batch norm normalized FLUX.2 latents (32 channels), conditioned
+    on source latents of `source_channels` channels on the 2x coarser grid. `guided` adds the distilled guidance
+    condition of the single step students.
+    """
+
+    def __init__(self, config: FluxTransformerConfig, source_channels: int, guided: bool) -> None:
+        super().__init__(config, source_channels, guided)
+        self.linear_base = LinearBase(source_channels)
+        self.register_buffer("residual_mean", torch.zeros(1, LATENT_CHANNELS, 1, 1))
+        self.register_buffer(
+            "residual_std", torch.tensor(config.residual_std, dtype=torch.float32).view(1, LATENT_CHANNELS, 1, 1)
+        )
+
+    def from_residual(self, residual: torch.Tensor, latents_base: torch.Tensor) -> torch.Tensor:
+        """
+        args:
+            residual: [N, 32, H, W]
+            latents_base: [N, 32, H, W], output of linear_base
+        returns:
+            latents: [N, 32, H, W], normalized FLUX.2 latents, dtype: torch.float32
+        """
+        return latents_base + self.residual_mean.float() + self.residual_std.float() * residual.float()

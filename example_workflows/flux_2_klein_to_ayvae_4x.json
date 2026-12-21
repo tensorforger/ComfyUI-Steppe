@@ -1,0 +1,1382 @@
+{
+  "id": "215b3954-3f88-519d-ac78-11d1f119ca7a",
+  "revision": 0,
+  "last_node_id": 33,
+  "last_link_id": 20,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "UNETLoader",
+      "pos": [
+        30,
+        510
+      ],
+      "size": [
+        385,
+        82
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader",
+        "models": [
+          {
+            "name": "flux-2-klein-4b-fp8.safetensors",
+            "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4B-fp8/resolve/main/flux-2-klein-4b-fp8.safetensors",
+            "directory": "diffusion_models"
+          }
+        ]
+      },
+      "widgets_values": [
+        "flux-2-klein-4b-fp8.safetensors",
+        "default"
+      ],
+      "widgets_values_named": {
+        "unet_name": "flux-2-klein-4b-fp8.safetensors",
+        "weight_dtype": "default"
+      }
+    },
+    {
+      "id": 2,
+      "type": "CLIPLoader",
+      "pos": [
+        30,
+        105
+      ],
+      "size": [
+        385,
+        106
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader",
+        "models": [
+          {
+            "name": "qwen_3_4b.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/flux2-klein/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors",
+            "directory": "text_encoders"
+          }
+        ]
+      },
+      "widgets_values": [
+        "qwen_3_4b.safetensors",
+        "flux2",
+        "default"
+      ],
+      "widgets_values_named": {
+        "clip_name": "qwen_3_4b.safetensors",
+        "type": "flux2",
+        "device": "default"
+      }
+    },
+    {
+      "id": 3,
+      "type": "VAELoader",
+      "pos": [
+        849,
+        961
+      ],
+      "size": [
+        339,
+        58
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader",
+        "models": [
+          {
+            "name": "flux2-vae.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors",
+            "directory": "vae"
+          }
+        ]
+      },
+      "widgets_values": [
+        "flux2-vae.safetensors"
+      ],
+      "widgets_values_named": {
+        "vae_name": "flux2-vae.safetensors"
+      }
+    },
+    {
+      "id": 4,
+      "type": "CLIPTextEncode",
+      "pos": [
+        465,
+        105
+      ],
+      "size": [
+        390,
+        300
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "title": "Prompt",
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        "Tight editorial photograph of a female Antarctic research pilot in her early forties sitting in the doorway of a scarlet propeller aircraft, a candid half-smile, ruddy freckled cheeks, dark eyebrows, wisps of windblown black hair. She has pushed her big mirrored goggles up on a battered mustard yellow leather flying cap, tiny mountain peaks reflected in the lenses. Thick ivory shearling collar against a weathered red jacket. A bright glacial blue field far away behind her. Grazing sunlight, medium format film, individual flyaway hairs and fine seam detail are in sharp focus. A vertical portrait, the goggles and shoulders are in frame."
+      ],
+      "widgets_values_named": {
+        "text": "Tight editorial photograph of a female Antarctic research pilot in her early forties sitting in the doorway of a scarlet propeller aircraft, a candid half-smile, ruddy freckled cheeks, dark eyebrows, wisps of windblown black hair. She has pushed her big mirrored goggles up on a battered mustard yellow leather flying cap, tiny mountain peaks reflected in the lenses. Thick ivory shearling collar against a weathered red jacket. A bright glacial blue field far away behind her. Grazing sunlight, medium format film, individual flyaway hairs and fine seam detail are in sharp focus. A vertical portrait, the goggles and shoulders are in frame."
+      }
+    },
+    {
+      "id": 6,
+      "type": "EmptyFlux2LatentImage",
+      "pos": [
+        465,
+        675
+      ],
+      "size": [
+        390,
+        106
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            8
+          ]
+        }
+      ],
+      "title": "Latent canvas",
+      "properties": {
+        "Node name for S&R": "EmptyFlux2LatentImage"
+      },
+      "widgets_values": [
+        896,
+        1216,
+        1
+      ],
+      "widgets_values_named": {
+        "width": 896,
+        "height": 1216,
+        "batch_size": 1
+      }
+    },
+    {
+      "id": 8,
+      "type": "RandomNoise",
+      "pos": [
+        905,
+        105
+      ],
+      "size": [
+        265,
+        82
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "NOISE",
+          "type": "NOISE",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RandomNoise"
+      },
+      "widgets_values": [
+        736515,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "noise_seed": 736515,
+        "control_after_generate": "fixed"
+      }
+    },
+    {
+      "id": 9,
+      "type": "BasicGuider",
+      "pos": [
+        465,
+        490
+      ],
+      "size": [
+        390,
+        46
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 2
+        },
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "GUIDER",
+          "type": "GUIDER",
+          "links": [
+            5
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BasicGuider"
+      }
+    },
+    {
+      "id": 10,
+      "type": "KSamplerSelect",
+      "pos": [
+        905,
+        553
+      ],
+      "size": [
+        265,
+        58
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSamplerSelect"
+      },
+      "widgets_values": [
+        "euler"
+      ],
+      "widgets_values_named": {
+        "sampler_name": "euler"
+      }
+    },
+    {
+      "id": 11,
+      "type": "Flux2Scheduler",
+      "pos": [
+        905,
+        680
+      ],
+      "size": [
+        265,
+        106
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            7
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Flux2Scheduler"
+      },
+      "widgets_values": [
+        4,
+        896,
+        1216
+      ],
+      "widgets_values_named": {
+        "steps": 4,
+        "width": 896,
+        "height": 1216
+      }
+    },
+    {
+      "id": 12,
+      "type": "SamplerCustomAdvanced",
+      "pos": [
+        905,
+        355
+      ],
+      "size": [
+        265,
+        106
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "noise",
+          "type": "NOISE",
+          "link": 4
+        },
+        {
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 5
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 6
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 7
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            9,
+            13
+          ]
+        },
+        {
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": null
+        }
+      ],
+      "title": "Sample   /   896 × 1216",
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced"
+      }
+    },
+    {
+      "id": 13,
+      "type": "VAEDecode",
+      "pos": [
+        1248,
+        961
+      ],
+      "size": [
+        156,
+        46
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 9
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 10
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            11
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      }
+    },
+    {
+      "id": 14,
+      "type": "SaveImage",
+      "pos": [
+        1442,
+        961
+      ],
+      "size": [
+        236,
+        295
+      ],
+      "flags": {},
+      "order": 20,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 11
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "Save 1×",
+      "properties": {},
+      "widgets_values": [
+        "Steppe/aviator_native"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "Steppe/aviator_native"
+      }
+    },
+    {
+      "id": 20,
+      "type": "SteppeLoadAyVAE",
+      "pos": [
+        2424,
+        105
+      ],
+      "size": [
+        314,
+        82
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "ayvae",
+          "type": "AYVAE",
+          "links": [
+            18
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SteppeLoadAyVAE",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        "ayvae_2d.safetensors",
+        "auto"
+      ],
+      "widgets_values_named": {
+        "vae_name": "ayvae_2d.safetensors",
+        "dtype": "auto"
+      }
+    },
+    {
+      "id": 21,
+      "type": "SteppeLoadTranslator",
+      "pos": [
+        1265,
+        105
+      ],
+      "size": [
+        415,
+        106
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "translator",
+          "type": "STEPPE_TRANSLATOR",
+          "links": [
+            12
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SteppeLoadTranslator",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        "steppe_flux_2_to_ayvae_2d_100M_1step.safetensors",
+        "auto",
+        false
+      ],
+      "widgets_values_named": {
+        "model_name": "steppe_flux_2_to_ayvae_2d_100M_1step.safetensors",
+        "dtype": "auto",
+        "compile": false
+      }
+    },
+    {
+      "id": 22,
+      "type": "SteppeTranslateLatent",
+      "pos": [
+        1348,
+        355
+      ],
+      "size": [
+        330,
+        174
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "translator",
+          "type": "STEPPE_TRANSLATOR",
+          "link": 12
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 13
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            15
+          ]
+        }
+      ],
+      "title": "Translate   /   same size",
+      "properties": {
+        "Node name for S&R": "SteppeTranslateLatent",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        -1,
+        1,
+        0,
+        917,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "hff": -1,
+        "guidance": 1,
+        "steps": 0,
+        "seed": 917,
+        "control_after_generate": "fixed"
+      },
+      "color": "#204340",
+      "bgcolor": "#1c3334"
+    },
+    {
+      "id": 24,
+      "type": "SteppeLoadUpscaler",
+      "pos": [
+        1771,
+        105
+      ],
+      "size": [
+        382,
+        130
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "upscaler",
+          "type": "STEPPE_UPSCALER",
+          "links": [
+            14,
+            16
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SteppeLoadUpscaler",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        "steppe_ayvae_2d_500M_1step.safetensors",
+        "auto",
+        false,
+        "auto"
+      ],
+      "widgets_values_named": {
+        "model_name": "steppe_ayvae_2d_500M_1step.safetensors",
+        "dtype": "auto",
+        "compile": false,
+        "h3_tiling": "auto"
+      }
+    },
+    {
+      "id": 25,
+      "type": "SteppeUpscaleLatent",
+      "pos": [
+        1767,
+        355
+      ],
+      "size": [
+        269,
+        222
+      ],
+      "flags": {},
+      "order": 21,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "upscaler",
+          "type": "STEPPE_UPSCALER",
+          "link": 14
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 15
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            17
+          ]
+        }
+      ],
+      "title": "Upscale   /   2×",
+      "properties": {
+        "Node name for S&R": "SteppeUpscaleLatent",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        true,
+        false,
+        0.81,
+        1,
+        0,
+        132,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "spatial": true,
+        "temporal": false,
+        "hff": 0.81,
+        "guidance": 1,
+        "steps": 0,
+        "seed": 132,
+        "control_after_generate": "fixed"
+      },
+      "color": "#584021",
+      "bgcolor": "#392e20"
+    },
+    {
+      "id": 26,
+      "type": "SteppeUpscaleLatent",
+      "pos": [
+        2069,
+        355
+      ],
+      "size": [
+        269,
+        222
+      ],
+      "flags": {},
+      "order": 22,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "upscaler",
+          "type": "STEPPE_UPSCALER",
+          "link": 16
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 17
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            19
+          ]
+        }
+      ],
+      "title": "Upscale   /   4× total",
+      "properties": {
+        "Node name for S&R": "SteppeUpscaleLatent",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        true,
+        false,
+        0.69,
+        1,
+        0,
+        133,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "spatial": true,
+        "temporal": false,
+        "hff": 0.69,
+        "guidance": 1,
+        "steps": 0,
+        "seed": 133,
+        "control_after_generate": "fixed"
+      },
+      "color": "#584021",
+      "bgcolor": "#392e20"
+    },
+    {
+      "id": 27,
+      "type": "SteppeAyVAEDecode",
+      "pos": [
+        2424,
+        355
+      ],
+      "size": [
+        314,
+        695
+      ],
+      "flags": {},
+      "order": 23,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "ayvae",
+          "type": "AYVAE",
+          "link": 18
+        },
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 19
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            20
+          ]
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "title": "AyVAE Decode   /   RGB",
+      "properties": {
+        "Node name for S&R": "SteppeAyVAEDecode",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        "high",
+        false,
+        true,
+        0,
+        false,
+        true,
+        ""
+      ],
+      "widgets_values_named": {
+        "effort": "high",
+        "decode_alpha": false,
+        "tiled": true,
+        "tile_size": 0,
+        "compile": false,
+        "preview": true,
+        "live_preview_dom": ""
+      },
+      "color": "#423553",
+      "bgcolor": "#30263e"
+    },
+    {
+      "id": 28,
+      "type": "SaveImage",
+      "pos": [
+        2772,
+        355
+      ],
+      "size": [
+        266,
+        508
+      ],
+      "flags": {},
+      "order": 24,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 20
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "Save   /   3584 × 4864",
+      "properties": {},
+      "widgets_values": [
+        "Steppe/aviator_4x"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "Steppe/aviator"
+      }
+    },
+    {
+      "id": 29,
+      "type": "MarkdownNote",
+      "pos": [
+        25,
+        920
+      ],
+      "size": [
+        755,
+        210
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Source files",
+      "properties": {},
+      "widgets_values": [
+        "### FLUX.2 Klein 4B\nUnder **ComfyUI/models/**\n\n- **diffusion_models/** [flux-2-klein-4b-fp8.safetensors](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B-fp8/resolve/main/flux-2-klein-4b-fp8.safetensors)\n- **text_encoders/** [qwen_3_4b.safetensors](https://huggingface.co/Comfy-Org/flux2-klein/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors)\n- **vae/** [flux2-vae.safetensors](https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors)\n\nSteppe 2.0 downloads the translator, upscaler and AyVAE on first use."
+      ],
+      "widgets_values_named": {
+        "text": "### FLUX.2 Klein 4B\nUnder **ComfyUI/models/**\n\n- **diffusion_models/** [flux-2-klein-4b-fp8.safetensors](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B-fp8/resolve/main/flux-2-klein-4b-fp8.safetensors)\n- **text_encoders/** [qwen_3_4b.safetensors](https://huggingface.co/Comfy-Org/flux2-klein/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors)\n- **vae/** [flux2-vae.safetensors](https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors)\n\nSteppe 2.0 downloads the translator, upscaler and AyVAE on first use."
+      },
+      "color": "#2c353f",
+      "bgcolor": "#21272f"
+    },
+    {
+      "id": 30,
+      "type": "MarkdownNote",
+      "pos": [
+        846,
+        1117
+      ],
+      "size": [
+        345,
+        134
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Dimensions",
+      "properties": {},
+      "widgets_values": [
+        "Keep **Flux2Scheduler** and **Latent canvas** at the same width and height."
+      ],
+      "widgets_values_named": {
+        "text": "Keep **Flux2Scheduler** and **Latent canvas** at the same width and height."
+      },
+      "color": "#2c353f",
+      "bgcolor": "#21272f"
+    },
+    {
+      "id": 31,
+      "type": "MarkdownNote",
+      "pos": [
+        1755,
+        914
+      ],
+      "size": [
+        594,
+        327
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Using this graph",
+      "properties": {},
+      "widgets_values": [
+        "### 896 × 1216 → 3584 × 4864\n\nOnly the upper path runs Steppe. The native decode below the translator saves a 1× reference.\n\nBypass both upscalers for the same size, or change **effort** to **medium** for a faster decode.\n\nFor the default sharpness use **hff = -1** and **guidance = 1**.\n\n**RGB** · Keep decode_alpha off for an opaque image."
+      ],
+      "widgets_values_named": {
+        "text": "### 896 × 1216 → 3584 × 4864\n\nOnly the upper path runs Steppe. The native decode below the translator saves a 1× reference.\n\nBypass both upscalers for the same size, or change **effort** to **medium** for a faster decode.\n\nFor the default sharpness use **hff = -1** and **guidance = 1**.\n\n**RGB** · Keep decode_alpha off for an opaque image."
+      },
+      "color": "#2c353f",
+      "bgcolor": "#21272f"
+    },
+    {
+      "id": 32,
+      "type": "MarkdownNote",
+      "pos": [
+        1268,
+        635
+      ],
+      "size": [
+        408,
+        147
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Input format",
+      "properties": {},
+      "widgets_values": [
+        "Connect the packed 128-channel latent directly. No unpacking or extra normalization is needed."
+      ],
+      "widgets_values_named": {
+        "text": "Connect the packed 128-channel latent directly. No unpacking or extra normalization is needed."
+      },
+      "color": "#2c353f",
+      "bgcolor": "#21272f"
+    },
+    {
+      "id": 33,
+      "type": "MarkdownNote",
+      "pos": [
+        1775,
+        677
+      ],
+      "size": [
+        554,
+        107
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Choosing the scale",
+      "properties": {},
+      "widgets_values": [
+        "Use the first upscale alone for **2×**. Both nodes use the same weights and different noise seeds. The second pass works on the first result before any decoding."
+      ],
+      "widgets_values_named": {
+        "text": "Use the first upscale alone for **2×**. Both nodes use the same weights and different noise seeds. The second pass works on the first result before any decoding."
+      },
+      "color": "#2c353f",
+      "bgcolor": "#21272f"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      4,
+      0,
+      "CLIP"
+    ],
+    [
+      2,
+      1,
+      0,
+      9,
+      0,
+      "MODEL"
+    ],
+    [
+      3,
+      4,
+      0,
+      9,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      4,
+      8,
+      0,
+      12,
+      0,
+      "NOISE"
+    ],
+    [
+      5,
+      9,
+      0,
+      12,
+      1,
+      "GUIDER"
+    ],
+    [
+      6,
+      10,
+      0,
+      12,
+      2,
+      "SAMPLER"
+    ],
+    [
+      7,
+      11,
+      0,
+      12,
+      3,
+      "SIGMAS"
+    ],
+    [
+      8,
+      6,
+      0,
+      12,
+      4,
+      "LATENT"
+    ],
+    [
+      9,
+      12,
+      0,
+      13,
+      0,
+      "LATENT"
+    ],
+    [
+      10,
+      3,
+      0,
+      13,
+      1,
+      "VAE"
+    ],
+    [
+      11,
+      13,
+      0,
+      14,
+      0,
+      "IMAGE"
+    ],
+    [
+      12,
+      21,
+      0,
+      22,
+      0,
+      "STEPPE_TRANSLATOR"
+    ],
+    [
+      13,
+      12,
+      0,
+      22,
+      1,
+      "LATENT"
+    ],
+    [
+      14,
+      24,
+      0,
+      25,
+      0,
+      "STEPPE_UPSCALER"
+    ],
+    [
+      15,
+      22,
+      0,
+      25,
+      1,
+      "LATENT"
+    ],
+    [
+      16,
+      24,
+      0,
+      26,
+      0,
+      "STEPPE_UPSCALER"
+    ],
+    [
+      17,
+      25,
+      0,
+      26,
+      1,
+      "LATENT"
+    ],
+    [
+      18,
+      20,
+      0,
+      27,
+      0,
+      "AYVAE"
+    ],
+    [
+      19,
+      26,
+      0,
+      27,
+      1,
+      "LATENT"
+    ],
+    [
+      20,
+      27,
+      0,
+      28,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "01   /   FLUX.2 Klein 4B",
+      "color": "#567ba2",
+      "bounding": [
+        0,
+        0,
+        1200,
+        820
+      ],
+      "font_size": 25,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "02   /   FLUX.2 → AyVAE",
+      "color": "#438c89",
+      "bounding": [
+        1240,
+        0,
+        465,
+        820
+      ],
+      "font_size": 25,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Native decode   /   reference",
+      "color": "#667489",
+      "bounding": [
+        820,
+        860,
+        885,
+        426
+      ],
+      "font_size": 25,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "03   /   Upscale 4×",
+      "color": "#b98439",
+      "bounding": [
+        1745,
+        0,
+        614,
+        820
+      ],
+      "font_size": 25,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "04   /   Save RGB",
+      "color": "#8d72a9",
+      "bounding": [
+        2399,
+        0,
+        663,
+        1286
+      ],
+      "font_size": 25,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.59,
+      "offset": [
+        132,
+        197
+      ]
+    },
+    "linkExtensions": [
+      {
+        "id": 3,
+        "parentId": 4
+      },
+      {
+        "id": 7,
+        "parentId": 8
+      }
+    ],
+    "reroutes": [
+      {
+        "id": 1,
+        "pos": [
+          873,
+          417
+        ],
+        "linkIds": [
+          3
+        ]
+      },
+      {
+        "id": 2,
+        "parentId": 1,
+        "pos": [
+          852,
+          445
+        ],
+        "linkIds": [
+          3
+        ]
+      },
+      {
+        "id": 3,
+        "parentId": 2,
+        "pos": [
+          463,
+          445
+        ],
+        "linkIds": [
+          3
+        ]
+      },
+      {
+        "id": 4,
+        "parentId": 3,
+        "pos": [
+          450,
+          476
+        ],
+        "linkIds": [
+          3
+        ]
+      },
+      {
+        "id": 5,
+        "pos": [
+          1190,
+          720
+        ],
+        "linkIds": [
+          7
+        ]
+      },
+      {
+        "id": 6,
+        "parentId": 5,
+        "pos": [
+          1183,
+          644
+        ],
+        "linkIds": [
+          7
+        ]
+      },
+      {
+        "id": 7,
+        "parentId": 6,
+        "pos": [
+          886,
+          644
+        ],
+        "linkIds": [
+          7
+        ]
+      },
+      {
+        "id": 8,
+        "parentId": 7,
+        "pos": [
+          880,
+          470
+        ],
+        "linkIds": [
+          7
+        ]
+      }
+    ],
+    "frontendVersion": "1.59.11"
+  },
+  "version": 0.4
+}

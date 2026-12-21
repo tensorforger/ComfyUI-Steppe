@@ -5,8 +5,7 @@ normalized, padded to the window grid, translated by the residual flow over a li
 classifier free guidance on the high frequency feature) or in one step by a distilled student, cropped and
 denormalized into the target layout.
 
-Released translators: MiniMax-H3-Image -> FLUX.2. New translators add a network to `TRANSLATOR_NETWORKS` (keyed by
-the target latent space) and recommended sampler settings to `RECOMMENDED_SAMPLERS`.
+AyVAE translators use the corrected sampler shared with AyVAE upscalers in `ay_transformer.py`.
 
     from steppe import TranslateSettings, load_translator
 
@@ -24,18 +23,22 @@ import torch.nn.functional as functional
 from safetensors.torch import load_file
 
 from . import catalog
+from .ay_transformer import SteppeAyTransformer, load_ay_network
 from .flux_transformer import WINDOW_SIZE, parse_config
 from .latent_spaces import LatentSpace, get_latent_space
 from .model import KIND_SINGLE_STEP, ModelInfo, find_released, parse_model_info, read_metadata, released_model_path
 from .sampling import hff_inputs
 from .translator_transformer import FLOAT32_BUFFERS, SCALE, SteppeFluxTranslator
 
-TranslatorNetwork = SteppeFluxTranslator
+TranslatorNetwork = SteppeFluxTranslator | SteppeAyTransformer
 
 NOISE_SCALE = 1.0
 STUDENT_SIGMA = 1.0
 # (source latent space, target latent space) -> recommended (steps, shift) of the multi step flow models
-RECOMMENDED_SAMPLERS = {("h3_image", "flux_2"): (30, 2.0)}
+RECOMMENDED_SAMPLERS = {
+    ("h3_image", "flux_2"): (30, 2.0),
+    **{(source, "ayvae_v1"): (4, 1.25) for source, *_ in catalog.AYVAE_SOURCES},
+}
 
 
 @dataclass(frozen=True)
@@ -75,7 +78,7 @@ def count_model_passes(model: TranslatorNetwork, settings: TranslateSettings) ->
     returns:
         network evaluations per sample
     """
-    if model.guided:
+    if model.guided or (isinstance(model, SteppeAyTransformer) and model.single_step):
         return 1
     return settings.steps * (2 if settings.guidance != 1.0 else 1)
 
@@ -257,6 +260,8 @@ class SteppeTranslator:
         if latents.ndim == 4:
             latents = latents[:, :, None]
         settings = self.resolve_settings(settings)
+        if isinstance(self.model, SteppeAyTransformer):
+            return self.model.run(latents, settings, device, on_pass)
         translated = translate_latents(
             self.model, self.source_space, self.target_space, latents, settings, device, on_pass
         )
@@ -277,7 +282,9 @@ def build_flux_translator(info: ModelInfo) -> SteppeFluxTranslator:
 TRANSLATOR_NETWORKS: dict[str, Callable[[ModelInfo], TranslatorNetwork]] = {"flux_2": build_flux_translator}
 
 
-def load_translator_file(path: str, dtype: torch.dtype = torch.bfloat16) -> SteppeTranslator:
+def load_translator_file(
+    path: str, dtype: torch.dtype = torch.bfloat16, *, resolve_vae: Callable[[], str] | None = None,
+) -> SteppeTranslator:
     """
     returns:
         translator on the CPU in `dtype` (linear base and residual statistics float32), evaluation mode
@@ -287,6 +294,8 @@ def load_translator_file(path: str, dtype: torch.dtype = torch.bfloat16) -> Step
         raise ValueError(f"{path} is not a Steppe model file (no Steppe metadata)")
     if not info.is_translator:
         raise ValueError(f"{path} is a Steppe upscaler, load it with load_upscaler / 'Load Steppe Upscaler'")
+    if info.latent_space == "ayvae_v1":
+        return SteppeTranslator(load_ay_network(path, info, dtype, resolve_vae), info)
     if info.latent_space not in TRANSLATOR_NETWORKS:
         raise ValueError(f"no translator network for the target latent space '{info.latent_space}'")
     model = TRANSLATOR_NETWORKS[info.latent_space](info)

@@ -32,3 +32,9 @@ under the MiniMax-H3-Image Community License Agreement
 The Steppe H3 video upscalers operate on latents of the MiniMax H3 video VAE.
 The weights and their license are available at https://huggingface.co/TensorForger/Steppe-H3-Video.
 MiniMax H3 is licensed under the MiniMax H3 Community License Agreement, Copyright © 2026 MiniMax. All Rights Reserved.
+
+AyVAE (steppe/ayvae.py) network code is adapted from KVAE-2D-3.0, and the AyVAE weights were initialized from it.
+
+KVAE-2D-3.0
+Copyright (c) Kandinsky Lab.
+Licensed under the MIT License. Source: https://github.com/kandinskylab/kvae

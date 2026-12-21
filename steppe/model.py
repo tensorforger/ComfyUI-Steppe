@@ -7,6 +7,7 @@ source latent space (`translation.py`). Development checkpoints of the STDev res
 
 import json
 import os
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 
 import torch
@@ -14,6 +15,7 @@ from safetensors import safe_open
 from safetensors.torch import load_file
 
 from . import catalog
+from .ay_transformer import SteppeAyTransformer, load_ay_network
 from .flux_transformer import SteppeFluxTransformer, parse_config
 from .h3_video_transformer import H3VideoConfig, H3VideoUpscalerTransformer
 from .latent_spaces import LatentSpace, get_latent_space
@@ -41,7 +43,7 @@ DEVELOPMENT_TRANSLATORS = {
 }
 DEFAULT_DEVELOPMENT_ARCHITECTURE = {"wan_2_1": "WanUpscalerTransformer"}
 # recommended (steps, shift) of the multi step flow models per latent space
-RECOMMENDED_SAMPLERS = {"wan_2_1": (20, 4.0), "flux_2": (30, 2.0), "h3_video": (30, 2.0)}
+RECOMMENDED_SAMPLERS = {"ayvae_v1": (6, 1.25), "wan_2_1": (20, 4.0), "flux_2": (30, 2.0), "h3_video": (30, 2.0)}
 
 
 @dataclass(frozen=True)
@@ -146,7 +148,7 @@ class SteppeUpscaler:
     A loaded Steppe model: 2x spatial and / or 2x temporal upscaling of VAE latents.
     """
 
-    def __init__(self, model: UpscalerNetwork, info: ModelInfo) -> None:
+    def __init__(self, model: UpscalerNetwork | SteppeAyTransformer, info: ModelInfo) -> None:
         self.model = model
         self.info = info
         self.latent_space: LatentSpace = get_latent_space(info.latent_space)
@@ -203,6 +205,11 @@ class SteppeUpscaler:
         if image_layout:
             latents = latents[:, :, None]
         settings = self.resolve_settings(settings)
+        if isinstance(self.model, SteppeAyTransformer):
+            if not settings.spatial:
+                raise ValueError("AyVAE upscalers require spatial upscaling")
+            result = self.model.run(latents, settings, device, on_pass)
+            return result if image_layout else result[:, :, None]
         upscaled = upscale_latents(self.model, self.latent_space, latents, settings, device, on_pass)
         return upscaled[:, :, 0] if image_layout else upscaled
 
@@ -220,7 +227,9 @@ def build_model(info: ModelInfo) -> UpscalerNetwork:
     raise ValueError(f"no network for latent space '{info.latent_space}'")
 
 
-def load_upscaler_file(path: str, dtype: torch.dtype = torch.bfloat16) -> SteppeUpscaler:
+def load_upscaler_file(
+    path: str, dtype: torch.dtype = torch.bfloat16, *, resolve_vae: Callable[[], str] | None = None,
+) -> SteppeUpscaler:
     """
     returns:
         upscaler on the CPU in `dtype`, evaluation mode
@@ -230,6 +239,8 @@ def load_upscaler_file(path: str, dtype: torch.dtype = torch.bfloat16) -> Steppe
         raise ValueError(f"{path} is not a Steppe model file (no Steppe metadata)")
     if info.is_translator:
         raise ValueError(f"{path} is a Steppe latent translator, load it with load_translator / 'Load Steppe Translator'")
+    if info.latent_space == "ayvae_v1":
+        return SteppeUpscaler(load_ay_network(path, info, dtype, resolve_vae), info)
     model = build_model(info)
     state = load_file(path)
     model = model.to(dtype)

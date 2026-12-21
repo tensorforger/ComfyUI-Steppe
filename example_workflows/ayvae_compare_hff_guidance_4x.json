@@ -1,0 +1,1394 @@
+{
+  "id": "398c8e06-95e0-5661-9dc3-c035f3bb5041",
+  "revision": 0,
+  "last_node_id": 40,
+  "last_link_id": 19,
+  "nodes": [
+    {
+      "id": 12,
+      "type": "SteppeAyVAEEncode",
+      "pos": [
+        435,
+        340
+      ],
+      "size": [
+        324,
+        170
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "ayvae",
+          "type": "AYVAE",
+          "link": 1
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "name": "mask",
+          "shape": 7,
+          "type": "MASK",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "title": "AyVAE Encode   /   RGB",
+      "properties": {
+        "Node name for S&R": "SteppeAyVAEEncode",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        false,
+        true,
+        0,
+        false
+      ],
+      "widgets_values_named": {
+        "encode_alpha": false,
+        "tiled": true,
+        "tile_size": 0,
+        "compile": false
+      }
+    },
+    {
+      "id": 16,
+      "type": "LoadImage",
+      "pos": [
+        28,
+        345
+      ],
+      "size": [
+        356,
+        675
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "steppe_control_atlas.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "steppe_control_atlas.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 20,
+      "type": "SteppeLoadAyVAE",
+      "pos": [
+        28,
+        116
+      ],
+      "size": [
+        356,
+        82
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "ayvae",
+          "type": "AYVAE",
+          "links": [
+            1,
+            7,
+            12,
+            17
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SteppeLoadAyVAE",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        "ayvae_2d.safetensors",
+        "auto"
+      ],
+      "widgets_values_named": {
+        "vae_name": "ayvae_2d.safetensors",
+        "dtype": "auto"
+      }
+    },
+    {
+      "id": 24,
+      "type": "SteppeLoadUpscaler",
+      "pos": [
+        857,
+        149
+      ],
+      "size": [
+        401,
+        130
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "upscaler",
+          "type": "STEPPE_UPSCALER",
+          "links": [
+            3,
+            5,
+            10,
+            15
+          ]
+        }
+      ],
+      "title": "Load Upscaler   /   500M one-step",
+      "properties": {
+        "Node name for S&R": "SteppeLoadUpscaler",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        "steppe_ayvae_2d_500M_1step.safetensors",
+        "auto",
+        false,
+        "auto"
+      ],
+      "widgets_values_named": {
+        "model_name": "steppe_ayvae_2d_500M_1step.safetensors",
+        "dtype": "auto",
+        "compile": false,
+        "h3_tiling": "auto"
+      }
+    },
+    {
+      "id": 25,
+      "type": "SteppeUpscaleLatent",
+      "pos": [
+        896,
+        420
+      ],
+      "size": [
+        325,
+        222
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "upscaler",
+          "type": "STEPPE_UPSCALER",
+          "link": 3
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            6,
+            11,
+            16
+          ]
+        }
+      ],
+      "title": "Upscale   /   Shared 2×",
+      "properties": {
+        "Node name for S&R": "SteppeUpscaleLatent",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        true,
+        false,
+        -1,
+        1,
+        0,
+        132,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "spatial": true,
+        "temporal": false,
+        "hff": -1,
+        "guidance": 1,
+        "steps": 0,
+        "seed": 132,
+        "control_after_generate": "fixed"
+      },
+      "color": "#584021",
+      "bgcolor": "#392e20"
+    },
+    {
+      "id": 30,
+      "type": "SteppeUpscaleLatent",
+      "pos": [
+        1388,
+        138
+      ],
+      "size": [
+        353,
+        222
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "upscaler",
+          "type": "STEPPE_UPSCALER",
+          "link": 5
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            8
+          ]
+        }
+      ],
+      "title": "A   /   HFF 0.25   ·   Guidance 1",
+      "properties": {
+        "Node name for S&R": "SteppeUpscaleLatent",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        true,
+        false,
+        0.25,
+        1,
+        0,
+        133,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "spatial": true,
+        "temporal": false,
+        "hff": 0.25,
+        "guidance": 1,
+        "steps": 0,
+        "seed": 133,
+        "control_after_generate": "fixed"
+      },
+      "color": "#584021",
+      "bgcolor": "#392e20"
+    },
+    {
+      "id": 31,
+      "type": "SteppeAyVAEDecode",
+      "pos": [
+        1814,
+        138
+      ],
+      "size": [
+        337,
+        198
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "ayvae",
+          "type": "AYVAE",
+          "link": 7
+        },
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            9
+          ]
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "title": "AyVAE Decode   /   High",
+      "properties": {
+        "Node name for S&R": "SteppeAyVAEDecode",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        "high",
+        false,
+        true,
+        0,
+        false,
+        false,
+        ""
+      ],
+      "widgets_values_named": {
+        "effort": "high",
+        "decode_alpha": false,
+        "tiled": true,
+        "tile_size": 0,
+        "compile": false,
+        "preview": false,
+        "live_preview_dom": ""
+      },
+      "color": "#423553",
+      "bgcolor": "#30263e"
+    },
+    {
+      "id": 32,
+      "type": "SaveImage",
+      "pos": [
+        2213,
+        138
+      ],
+      "size": [
+        352,
+        331
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 9
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "Save A   /   Soft",
+      "properties": {},
+      "widgets_values": [
+        "Steppe/control_atlas_soft"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "Steppe/control_atlas_soft"
+      }
+    },
+    {
+      "id": 33,
+      "type": "SteppeUpscaleLatent",
+      "pos": [
+        1388,
+        542
+      ],
+      "size": [
+        353,
+        222
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "upscaler",
+          "type": "STEPPE_UPSCALER",
+          "link": 10
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 11
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            13
+          ]
+        }
+      ],
+      "title": "B   /   HFF 0.9   ·   Guidance 1",
+      "properties": {
+        "Node name for S&R": "SteppeUpscaleLatent",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        true,
+        false,
+        0.9,
+        1,
+        0,
+        133,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "spatial": true,
+        "temporal": false,
+        "hff": 0.9,
+        "guidance": 1,
+        "steps": 0,
+        "seed": 133,
+        "control_after_generate": "fixed"
+      },
+      "color": "#584021",
+      "bgcolor": "#392e20"
+    },
+    {
+      "id": 34,
+      "type": "SteppeAyVAEDecode",
+      "pos": [
+        1814,
+        542
+      ],
+      "size": [
+        337,
+        198
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "ayvae",
+          "type": "AYVAE",
+          "link": 12
+        },
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 13
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            14
+          ]
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "title": "AyVAE Decode   /   High",
+      "properties": {
+        "Node name for S&R": "SteppeAyVAEDecode",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        "high",
+        false,
+        true,
+        0,
+        false,
+        false,
+        ""
+      ],
+      "widgets_values_named": {
+        "effort": "high",
+        "decode_alpha": false,
+        "tiled": true,
+        "tile_size": 0,
+        "compile": false,
+        "preview": false,
+        "live_preview_dom": ""
+      },
+      "color": "#423553",
+      "bgcolor": "#30263e"
+    },
+    {
+      "id": 35,
+      "type": "SaveImage",
+      "pos": [
+        2213,
+        542
+      ],
+      "size": [
+        352,
+        331
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "Save B   /   Detail",
+      "properties": {},
+      "widgets_values": [
+        "Steppe/control_atlas_detail"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "Steppe/control_atlas_detail"
+      }
+    },
+    {
+      "id": 36,
+      "type": "SteppeUpscaleLatent",
+      "pos": [
+        1388,
+        946
+      ],
+      "size": [
+        353,
+        222
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "upscaler",
+          "type": "STEPPE_UPSCALER",
+          "link": 15
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 16
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            18
+          ]
+        }
+      ],
+      "title": "C   /   HFF 0.9   ·   Guidance 1.6",
+      "properties": {
+        "Node name for S&R": "SteppeUpscaleLatent",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        true,
+        false,
+        0.9,
+        1.6,
+        0,
+        133,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "spatial": true,
+        "temporal": false,
+        "hff": 0.9,
+        "guidance": 1.6,
+        "steps": 0,
+        "seed": 133,
+        "control_after_generate": "fixed"
+      },
+      "color": "#584021",
+      "bgcolor": "#392e20"
+    },
+    {
+      "id": 37,
+      "type": "SteppeAyVAEDecode",
+      "pos": [
+        1814,
+        946
+      ],
+      "size": [
+        337,
+        198
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "ayvae",
+          "type": "AYVAE",
+          "link": 17
+        },
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 18
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            19
+          ]
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "title": "AyVAE Decode   /   High",
+      "properties": {
+        "Node name for S&R": "SteppeAyVAEDecode",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        "high",
+        false,
+        true,
+        0,
+        false,
+        false,
+        ""
+      ],
+      "widgets_values_named": {
+        "effort": "high",
+        "decode_alpha": false,
+        "tiled": true,
+        "tile_size": 0,
+        "compile": false,
+        "preview": false,
+        "live_preview_dom": ""
+      },
+      "color": "#423553",
+      "bgcolor": "#30263e"
+    },
+    {
+      "id": 38,
+      "type": "SaveImage",
+      "pos": [
+        2213,
+        946
+      ],
+      "size": [
+        352,
+        331
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 19
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "Save C   /   Guided",
+      "properties": {},
+      "widgets_values": [
+        "Steppe/control_atlas_guided"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "Steppe/control_atlas_guided"
+      }
+    },
+    {
+      "id": 39,
+      "type": "MarkdownNote",
+      "pos": [
+        431,
+        724
+      ],
+      "size": [
+        328,
+        300
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Input file",
+      "properties": {},
+      "widgets_values": [
+        "### Start with an image\n\nOpen the [sample PNG](https://huggingface.co/TensorForger/Steppe-AyVAE-2D/resolve/main/examples/steppe_control_atlas.png) in **Load Image** or choose a different RGB image. The Steppe loaders fetch the weights.\n\nThis file is **416 × 576**. One shared 2× pass produces a **832 × 1152** latent. Each branch doubles it again to **1664 × 2304**."
+      ],
+      "widgets_values_named": {
+        "text": "### Start with an image\n\nOpen the [sample PNG](https://huggingface.co/TensorForger/Steppe-AyVAE-2D/resolve/main/examples/steppe_control_atlas.png) in **Load Image** or choose a different RGB image. The Steppe loaders fetch the weights.\n\nThis file is **416 × 576**. One shared 2× pass produces a **832 × 1152** latent. Each branch doubles it again to **1664 × 2304**."
+      },
+      "color": "#2c353f",
+      "bgcolor": "#21272f"
+    },
+    {
+      "id": 40,
+      "type": "MarkdownNote",
+      "pos": [
+        858,
+        855
+      ],
+      "size": [
+        401,
+        272
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "What changes?",
+      "properties": {},
+      "widgets_values": [
+        "All three rows use the same second-pass seed, model and High decoder.\n\nCompare **A and B** for the effect of HFF, the target amount of fine detail.\n\nCompare **B and C** for the effect of guidance at a fixed HFF. Check the PNGs at 100% zoom for added texture or excess grain."
+      ],
+      "widgets_values_named": {
+        "text": "All three rows use the same second-pass seed, model and High decoder.\n\nCompare **A and B** for the effect of HFF, the target amount of fine detail.\n\nCompare **B and C** for the effect of guidance at a fixed HFF. Check the PNGs at 100% zoom for added texture or excess grain."
+      },
+      "color": "#2c353f",
+      "bgcolor": "#21272f"
+    }
+  ],
+  "links": [
+    [
+      1,
+      20,
+      0,
+      12,
+      0,
+      "AYVAE"
+    ],
+    [
+      2,
+      16,
+      0,
+      12,
+      1,
+      "IMAGE"
+    ],
+    [
+      3,
+      24,
+      0,
+      25,
+      0,
+      "STEPPE_UPSCALER"
+    ],
+    [
+      4,
+      12,
+      0,
+      25,
+      1,
+      "LATENT"
+    ],
+    [
+      5,
+      24,
+      0,
+      30,
+      0,
+      "STEPPE_UPSCALER"
+    ],
+    [
+      6,
+      25,
+      0,
+      30,
+      1,
+      "LATENT"
+    ],
+    [
+      7,
+      20,
+      0,
+      31,
+      0,
+      "AYVAE"
+    ],
+    [
+      8,
+      30,
+      0,
+      31,
+      1,
+      "LATENT"
+    ],
+    [
+      9,
+      31,
+      0,
+      32,
+      0,
+      "IMAGE"
+    ],
+    [
+      10,
+      24,
+      0,
+      33,
+      0,
+      "STEPPE_UPSCALER"
+    ],
+    [
+      11,
+      25,
+      0,
+      33,
+      1,
+      "LATENT"
+    ],
+    [
+      12,
+      20,
+      0,
+      34,
+      0,
+      "AYVAE"
+    ],
+    [
+      13,
+      33,
+      0,
+      34,
+      1,
+      "LATENT"
+    ],
+    [
+      14,
+      34,
+      0,
+      35,
+      0,
+      "IMAGE"
+    ],
+    [
+      15,
+      24,
+      0,
+      36,
+      0,
+      "STEPPE_UPSCALER"
+    ],
+    [
+      16,
+      25,
+      0,
+      36,
+      1,
+      "LATENT"
+    ],
+    [
+      17,
+      20,
+      0,
+      37,
+      0,
+      "AYVAE"
+    ],
+    [
+      18,
+      36,
+      0,
+      37,
+      1,
+      "LATENT"
+    ],
+    [
+      19,
+      37,
+      0,
+      38,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "01   /   Encode once",
+      "color": "#567ba2",
+      "bounding": [
+        0,
+        0,
+        792,
+        1320
+      ],
+      "font_size": 25,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "02   /   Shared 2× pass",
+      "color": "#438c89",
+      "bounding": [
+        827,
+        0,
+        463,
+        1320
+      ],
+      "font_size": 25,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "03   /   Final 4×   ·   Compare sharpness and guidance",
+      "color": "#b98439",
+      "bounding": [
+        1330,
+        0,
+        1270,
+        1320
+      ],
+      "font_size": 25,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.6023,
+      "offset": [
+        274,
+        193
+      ]
+    },
+    "linkExtensions": [
+      {
+        "id": 3,
+        "parentId": 4
+      },
+      {
+        "id": 5,
+        "parentId": 11
+      },
+      {
+        "id": 6,
+        "parentId": 13
+      },
+      {
+        "id": 7,
+        "parentId": 9
+      },
+      {
+        "id": 10,
+        "parentId": 20
+      },
+      {
+        "id": 11,
+        "parentId": 22
+      },
+      {
+        "id": 12,
+        "parentId": 18
+      },
+      {
+        "id": 15,
+        "parentId": 29
+      },
+      {
+        "id": 16,
+        "parentId": 31
+      },
+      {
+        "id": 17,
+        "parentId": 27
+      }
+    ],
+    "reroutes": [
+      {
+        "id": 1,
+        "pos": [
+          1276,
+          161
+        ],
+        "linkIds": [
+          3
+        ]
+      },
+      {
+        "id": 2,
+        "parentId": 1,
+        "pos": [
+          1276,
+          344
+        ],
+        "linkIds": [
+          3
+        ]
+      },
+      {
+        "id": 3,
+        "parentId": 2,
+        "pos": [
+          918,
+          357
+        ],
+        "linkIds": [
+          3
+        ]
+      },
+      {
+        "id": 4,
+        "parentId": 3,
+        "pos": [
+          868,
+          423
+        ],
+        "linkIds": [
+          3
+        ]
+      },
+      {
+        "id": 5,
+        "pos": [
+          432,
+          120
+        ],
+        "linkIds": [
+          7
+        ]
+      },
+      {
+        "id": 6,
+        "parentId": 5,
+        "pos": [
+          531,
+          75
+        ],
+        "linkIds": [
+          7
+        ]
+      },
+      {
+        "id": 7,
+        "parentId": 6,
+        "pos": [
+          1745,
+          75
+        ],
+        "linkIds": [
+          7
+        ]
+      },
+      {
+        "id": 8,
+        "parentId": 7,
+        "pos": [
+          1776,
+          113
+        ],
+        "linkIds": [
+          7
+        ]
+      },
+      {
+        "id": 9,
+        "parentId": 8,
+        "pos": [
+          1776,
+          142
+        ],
+        "linkIds": [
+          7
+        ]
+      },
+      {
+        "id": 10,
+        "pos": [
+          1300,
+          157
+        ],
+        "linkIds": [
+          5
+        ]
+      },
+      {
+        "id": 11,
+        "parentId": 10,
+        "pos": [
+          1316,
+          145
+        ],
+        "linkIds": [
+          5
+        ]
+      },
+      {
+        "id": 12,
+        "pos": [
+          1266,
+          432
+        ],
+        "linkIds": [
+          6
+        ]
+      },
+      {
+        "id": 13,
+        "parentId": 12,
+        "pos": [
+          1350,
+          167
+        ],
+        "linkIds": [
+          6
+        ]
+      },
+      {
+        "id": 14,
+        "pos": [
+          432,
+          120
+        ],
+        "linkIds": [
+          12
+        ]
+      },
+      {
+        "id": 15,
+        "parentId": 14,
+        "pos": [
+          531,
+          75
+        ],
+        "linkIds": [
+          12
+        ]
+      },
+      {
+        "id": 16,
+        "parentId": 15,
+        "pos": [
+          1745,
+          75
+        ],
+        "linkIds": [
+          12
+        ]
+      },
+      {
+        "id": 17,
+        "parentId": 16,
+        "pos": [
+          1776,
+          113
+        ],
+        "linkIds": [
+          12
+        ]
+      },
+      {
+        "id": 18,
+        "parentId": 17,
+        "pos": [
+          1776,
+          546
+        ],
+        "linkIds": [
+          12
+        ]
+      },
+      {
+        "id": 19,
+        "pos": [
+          1300,
+          157
+        ],
+        "linkIds": [
+          10
+        ]
+      },
+      {
+        "id": 20,
+        "parentId": 19,
+        "pos": [
+          1316,
+          549
+        ],
+        "linkIds": [
+          10
+        ]
+      },
+      {
+        "id": 21,
+        "pos": [
+          1266,
+          432
+        ],
+        "linkIds": [
+          11
+        ]
+      },
+      {
+        "id": 22,
+        "parentId": 21,
+        "pos": [
+          1350,
+          571
+        ],
+        "linkIds": [
+          11
+        ]
+      },
+      {
+        "id": 23,
+        "pos": [
+          432,
+          120
+        ],
+        "linkIds": [
+          17
+        ]
+      },
+      {
+        "id": 24,
+        "parentId": 23,
+        "pos": [
+          531,
+          75
+        ],
+        "linkIds": [
+          17
+        ]
+      },
+      {
+        "id": 25,
+        "parentId": 24,
+        "pos": [
+          1745,
+          75
+        ],
+        "linkIds": [
+          17
+        ]
+      },
+      {
+        "id": 26,
+        "parentId": 25,
+        "pos": [
+          1776,
+          113
+        ],
+        "linkIds": [
+          17
+        ]
+      },
+      {
+        "id": 27,
+        "parentId": 26,
+        "pos": [
+          1776,
+          950
+        ],
+        "linkIds": [
+          17
+        ]
+      },
+      {
+        "id": 28,
+        "pos": [
+          1300,
+          157
+        ],
+        "linkIds": [
+          15
+        ]
+      },
+      {
+        "id": 29,
+        "parentId": 28,
+        "pos": [
+          1316,
+          953
+        ],
+        "linkIds": [
+          15
+        ]
+      },
+      {
+        "id": 30,
+        "pos": [
+          1266,
+          432
+        ],
+        "linkIds": [
+          16
+        ]
+      },
+      {
+        "id": 31,
+        "parentId": 30,
+        "pos": [
+          1350,
+          975
+        ],
+        "linkIds": [
+          16
+        ]
+      }
+    ],
+    "frontendVersion": "1.59.11"
+  },
+  "version": 0.4
+}

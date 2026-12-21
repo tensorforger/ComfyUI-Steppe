@@ -1,8 +1,8 @@
 """
-ComfyUI nodes of Steppe generative latent upscalers. Models live in models/latent_upscale_models; released models
+ComfyUI nodes of Steppe generative latent upscalers. Models live in latent_upscale_models and latent_translate_models; released models
 are listed even when missing and are downloaded from Hugging Face on first use.
 
-One loader lists the models of every supported VAE latent space (Wan 2.1, FLUX.2, MiniMax-H3 video); the upscale nodes are shared
+One loader lists upscalers for every supported VAE (AyVAE, Wan 2.1, FLUX.2, MiniMax-H3 video). The nodes are shared
 and take their latent space from the loaded model. Latent translators (VAE A latents -> VAE B latents of the same
 image, e.g. MiniMax-H3-Image -> FLUX.2) follow the same pattern: one translator loader, shared translate nodes that
 take the source and target latent spaces from the loaded model. Compatibility rule for saved workflows: never
@@ -33,6 +33,7 @@ from .steppe.wan_transformer import SteppeWanTransformer
 logger = logging.getLogger("steppe")
 
 MODEL_FOLDER_NAME = "latent_upscale_models"
+TRANSLATOR_FOLDER_NAME = "latent_translate_models"
 CATEGORY = "Steppe"
 UPSCALER_TYPE = "STEPPE_UPSCALER"
 TRANSLATOR_TYPE = "STEPPE_TRANSLATOR"
@@ -52,18 +53,18 @@ GUIDANCE_TOOLTIP = (
     "is subtle, larger values (4-8) are needed for a visible change; FLUX.2 reacts much more strongly to hff. "
     "1 = off (2x faster)."
 )
-STEPS_TOOLTIP = "0 = recommended steps: Wan base 20, FLUX.2 and H3 base 30, H3 distilled 4 (supports 1–4)."
-SHIFT_TOOLTIP = "0 = recommended shift: Wan base 4, FLUX.2 and H3 base 2, H3 distilled 1 (uniform steps)."
+STEPS_TOOLTIP = "0 = recommended steps: AyVAE base 6, Wan base 20, FLUX.2 and H3 base 30, H3 distilled 4 (supports 1–4)."
+SHIFT_TOOLTIP = "0 = recommended shift: AyVAE base 1.25, Wan base 4, FLUX.2 and H3 base 2, H3 distilled 1 (uniform steps)."
 TRANSLATOR_HFF_TOOLTIP = (
     "High frequency feature of the target image, [0...1]. -1 = no hff (default: the translators were trained and "
     "benchmarked for it, the source latent already defines the detail)."
 )
 TRANSLATOR_GUIDANCE_TOOLTIP = (
-    "1-step models: distilled guidance (trained on 1-2), only acts with hff >= 0; 1 = off (default). "
+    "AyVAE one-step translators ignore guidance. H3 to FLUX.2 one-step uses distilled guidance. "
     "Base models: classifier free guidance between hff and negative hff; 1 = off (2x faster)."
 )
-TRANSLATOR_STEPS_TOOLTIP = "Base models only (1-step models ignore it). 0 = recommended: 30 for MiniMax-H3-Image -> FLUX.2."
-TRANSLATOR_SHIFT_TOOLTIP = "Base models: sigma shift of the sampling schedule. 0 = recommended: 2 for MiniMax-H3-Image -> FLUX.2."
+TRANSLATOR_STEPS_TOOLTIP = "Base models only (1-step models ignore it). 0 = recommended: 4 for AyVAE, 30 for MiniMax-H3-Image -> FLUX.2."
+TRANSLATOR_SHIFT_TOOLTIP = "Base models: sigma shift of the sampling schedule. 0 = recommended: 1.25 for AyVAE, 2 for MiniMax-H3-Image -> FLUX.2."
 COMPILE_TOOLTIP = (
     "torch.compile the network: about 20% faster, same result. The first run and every new resolution take a few "
     "seconds longer (compilation). Needs a working Triton install; falls back to normal mode if compilation fails."
@@ -75,47 +76,54 @@ TEMPORAL_TOOLTIP = (
 
 
 def register_model_folder() -> None:
-    if MODEL_FOLDER_NAME not in folder_paths.folder_names_and_paths:
-        folder_paths.folder_names_and_paths[MODEL_FOLDER_NAME] = (
-            [os.path.join(folder_paths.models_dir, MODEL_FOLDER_NAME)],
-            {".safetensors"},
-        )
+    for folder in (MODEL_FOLDER_NAME, TRANSLATOR_FOLDER_NAME):
+        if folder not in folder_paths.folder_names_and_paths:
+            folder_paths.folder_names_and_paths[folder] = (
+                [os.path.join(folder_paths.models_dir, folder)], {".safetensors"},
+            )
 
 
-def model_directory() -> str:
-    return folder_paths.get_folder_paths(MODEL_FOLDER_NAME)[0]
+def model_folders(task: str) -> tuple[str, ...]:
+    register_model_folder()
+    # Existing H3 workflows may have a translator in the original shared directory.
+    if task == catalog.TASK_TRANSLATE:
+        return TRANSLATOR_FOLDER_NAME, MODEL_FOLDER_NAME
+    return (MODEL_FOLDER_NAME,)
 
 
 def list_models(task: str = catalog.TASK_UPSCALE) -> list[str]:
-    """
-    returns:
-        released models of `task` (upscale / translate; present or downloadable) first, then other local Steppe
-        model files of that task
-    """
-    register_model_folder()
-    local = []
-    for file_name in folder_paths.get_filename_list(MODEL_FOLDER_NAME):
-        if file_name in catalog.CATALOG_BY_FILE_NAME:
-            continue
-        try:
-            path = folder_paths.get_full_path(MODEL_FOLDER_NAME, file_name)
-            info = parse_model_info(path, read_metadata(path))
-        except Exception:
-            continue
-        if info is not None and (catalog.TASK_TRANSLATE if info.is_translator else catalog.TASK_UPSCALE) == task:
-            local.append(file_name)
-    return [entry.file_name for entry in catalog.CATALOG if entry.task == task] + local
+    """Released models first, followed by local files with matching Steppe metadata."""
+    names = [entry.file_name for entry in catalog.CATALOG if entry.task == task]
+    for folder in model_folders(task):
+        for file_name in folder_paths.get_filename_list(folder):
+            if file_name in catalog.CATALOG_BY_FILE_NAME or file_name in names:
+                continue
+            try:
+                path = folder_paths.get_full_path(folder, file_name)
+                info = parse_model_info(path, read_metadata(path))
+            except Exception:
+                continue
+            if info is not None and info.is_translator == (task == catalog.TASK_TRANSLATE):
+                names.append(file_name)
+    return names
 
 
-def resolve_model_path(model_name: str) -> str:
-    register_model_folder()
-    path = folder_paths.get_full_path(MODEL_FOLDER_NAME, model_name)
-    if path is not None:
-        return path
+def resolve_model_path(model_name: str, task: str = catalog.TASK_UPSCALE) -> str:
+    folders = model_folders(task)
+    for folder in folders:
+        path = folder_paths.get_full_path(folder, model_name)
+        if path is not None:
+            return path
     entry = catalog.CATALOG_BY_FILE_NAME.get(model_name)
-    if entry is None:
-        raise FileNotFoundError(f"{model_name} not found in models/{MODEL_FOLDER_NAME}")
-    return catalog.download_model(entry, model_directory())
+    if entry is None or entry.task != task:
+        raise FileNotFoundError(f"{model_name} not found in models/{folders[0]}")
+    return catalog.download_model(entry, folder_paths.get_folder_paths(folders[0])[0])
+
+
+def resolve_reference_vae() -> str:
+    from .ayvae_nodes import AYVAE_ENTRY, resolve_ayvae_path
+
+    return resolve_ayvae_path(AYVAE_ENTRY.file_name)
 
 
 def make_patcher(model: torch.nn.Module) -> comfy.model_patcher.ModelPatcher:
@@ -172,7 +180,7 @@ class SteppeLoadUpscaler:
     DESCRIPTION = (
         "Loads a Steppe latent upscaler. Pick a model for the VAE of your workflow: steppe_wan_2_1_* for the Wan 2.1 "
         "VAE (Wan 2.1, Wan 2.2 14B, Qwen-Image, Krea 2), steppe_flux_2_* for the FLUX.2 VAE (FLUX.2 [dev] / [klein], "
-        "MOSS-Image), or steppe_h3_video_* for the MiniMax-H3 video VAE. Released models download from Hugging Face on first use."
+        "MOSS-Image), steppe_ayvae_2d_* for AyVAE, or steppe_h3_video_* for the MiniMax-H3 video VAE. Released models download from Hugging Face on first use."
     )
 
     @classmethod
@@ -201,7 +209,7 @@ class SteppeLoadUpscaler:
 
     def load(self, model_name: str, dtype: str, compile: bool = False, h3_tiling: str = "auto") -> tuple[SteppeModel]:
         path = resolve_model_path(model_name)
-        upscaler = load_upscaler_file(path, resolve_dtype(dtype))
+        upscaler = load_upscaler_file(path, resolve_dtype(dtype), resolve_vae=resolve_reference_vae)
         if isinstance(upscaler.model, H3VideoUpscalerTransformer):
             upscaler.model.tiling = h3_tiling
             upscaler.model.free_memory = comfy.model_management.get_free_memory
@@ -250,12 +258,16 @@ def latent_hint(samples: torch.Tensor, expected: LatentSpace) -> str:
     """
     if samples.ndim not in (4, 5):
         return ""
-    for other in LATENT_SPACES.values():
-        if other is expected or not matches_latent_space(samples, other):
+    candidates = [space for space in LATENT_SPACES.values() if matches_latent_space(samples, space)]
+    if len(candidates) > 1:
+        names = ", ".join(space.display_name for space in candidates)
+        return f" Several VAEs use this channel count ({names}). Match the loader to the source VAE."
+    for other in candidates:
+        if other is expected:
             continue
         entries = [entry for entry in catalog.CATALOG if entry.task == catalog.TASK_UPSCALE and entry.latent_space == other.name]
         if entries:
-            return f" This looks like a {other.display_name} latent: load a steppe_{other.name}_* upscaler instead."
+            return f" This looks like a {other.display_name} latent. Try {entries[0].file_name}."
         translators = [entry for entry in catalog.CATALOG if entry.source_latent_space == other.name]
         if translators:
             targets = " / ".join(sorted({LATENT_SPACES[entry.latent_space].display_name for entry in translators}))
@@ -460,7 +472,7 @@ class SteppeLoadTranslator:
     FUNCTION = "load"
     DESCRIPTION = (
         "Loads a Steppe latent translator: it turns the latents of one VAE into the latents of the same image for "
-        "another VAE, decoded directly by that VAE. steppe_h3_to_flux_2_*: MiniMax-H3-Image latents -> FLUX.2 "
+        "another VAE. *_to_ayvae_2d_* targets AyVAE. steppe_h3_to_flux_2_*: MiniMax-H3-Image latents -> FLUX.2 "
         "latents (decode with a FLUX.2 VAE, e.g. the FLUX.2 small decoder). Experimental. Released models are "
         "downloaded from Hugging Face on first use."
     )
@@ -482,8 +494,8 @@ class SteppeLoadTranslator:
         }
 
     def load(self, model_name: str, dtype: str, compile: bool = False) -> tuple[SteppeTranslatorModel]:
-        path = resolve_model_path(model_name)
-        translator = load_translator_file(path, resolve_dtype(dtype))
+        path = resolve_model_path(model_name, catalog.TASK_TRANSLATE)
+        translator = load_translator_file(path, resolve_dtype(dtype), resolve_vae=resolve_reference_vae)
         if compile:
             compile_network(translator.model)
         entry = catalog.CATALOG_BY_FILE_NAME.get(model_name)
@@ -509,7 +521,7 @@ def estimate_translator_memory(translator: SteppeTranslator, samples_shape: tupl
 
 def check_translator_latent(translator: SteppeTranslator, samples: torch.Tensor) -> None:
     space = translator.source_space
-    if samples.ndim in (4, 5) and matches_latent_space(samples, space):
+    if samples.ndim in (4, 5) and matches_latent_space(samples, space) and (samples.ndim == 4 or samples.shape[2] == 1):
         return
     hint = ""
     if samples.ndim in (4, 5) and matches_latent_space(samples, translator.target_space):
@@ -560,8 +572,8 @@ class SteppeTranslateLatent:
     RETURN_TYPES = ("LATENT",)
     FUNCTION = "translate"
     DESCRIPTION = (
-        "Translates latents of one VAE into latents of another VAE with a Steppe translator (MiniMax-H3-Image -> "
-        "FLUX.2). Same resolution, no extra sampling pass: decode the result with the target VAE."
+        "Translates latents of one VAE into latents of another VAE with a Steppe translator targeting AyVAE or FLUX.2. "
+        "Same resolution, no extra sampling pass: decode the result with the target VAE."
     )
 
     @classmethod

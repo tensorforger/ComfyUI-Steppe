@@ -47,7 +47,7 @@ class FluxTransformerConfig:
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "residual_std", tuple(float(value) for value in self.residual_std))
-        assert len(self.residual_std) == LATENT_CHANNELS, len(self.residual_std)
+        assert len(self.residual_std) in (LATENT_CHANNELS, 48), len(self.residual_std)
 
 
 # STDev config keys of features the released networks do not implement -> the value meaning "off"
@@ -337,7 +337,7 @@ def activation_bytes(config: FluxTransformerConfig, dtype: torch.dtype, tokens: 
     element_size = torch.finfo(dtype).bits // 8
     band = BAND_ACTIVATION_FACTOR * min(tokens, TOKENS_PER_CHUNK) * config.mlp_hidden
     sampler_bytes = SAMPLER_BYTES_PER_VALUE_SINGLE_STEP if guided else SAMPLER_BYTES_PER_VALUE_FLOW
-    return element_size * (tokens * config.width + band) + sampler_bytes * tokens * LATENT_CHANNELS
+    return element_size * (tokens * config.width + band) + sampler_bytes * tokens * len(config.residual_std)
 
 
 class TransformerBlock(nn.Module):

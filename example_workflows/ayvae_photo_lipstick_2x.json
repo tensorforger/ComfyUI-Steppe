@@ -1,0 +1,577 @@
+{
+  "id": "902ee4da-5c4f-5b68-9875-4a91716049da",
+  "revision": 0,
+  "last_node_id": 31,
+  "last_link_id": 7,
+  "nodes": [
+    {
+      "id": 12,
+      "type": "SteppeAyVAEEncode",
+      "pos": [
+        410,
+        355
+      ],
+      "size": [
+        310,
+        170
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "ayvae",
+          "type": "AYVAE",
+          "link": 1
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "name": "mask",
+          "shape": 7,
+          "type": "MASK",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "title": "AyVAE Encode   /   RGB",
+      "properties": {
+        "Node name for S&R": "SteppeAyVAEEncode",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        false,
+        true,
+        0,
+        false
+      ],
+      "widgets_values_named": {
+        "encode_alpha": false,
+        "tiled": true,
+        "tile_size": 0,
+        "compile": false
+      }
+    },
+    {
+      "id": 16,
+      "type": "LoadImage",
+      "pos": [
+        25,
+        103
+      ],
+      "size": [
+        337,
+        899
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "steppe_lipstick.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "steppe_lipstick.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 20,
+      "type": "SteppeLoadAyVAE",
+      "pos": [
+        410,
+        103
+      ],
+      "size": [
+        310,
+        82
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "ayvae",
+          "type": "AYVAE",
+          "links": [
+            1,
+            5
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SteppeLoadAyVAE",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        "ayvae_2d.safetensors",
+        "auto"
+      ],
+      "widgets_values_named": {
+        "vae_name": "ayvae_2d.safetensors",
+        "dtype": "auto"
+      }
+    },
+    {
+      "id": 24,
+      "type": "SteppeLoadUpscaler",
+      "pos": [
+        821,
+        105
+      ],
+      "size": [
+        382,
+        130
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "upscaler",
+          "type": "STEPPE_UPSCALER",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SteppeLoadUpscaler",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        "steppe_ayvae_2d_500M_1step.safetensors",
+        "auto",
+        false,
+        "auto"
+      ],
+      "widgets_values_named": {
+        "model_name": "steppe_ayvae_2d_500M_1step.safetensors",
+        "dtype": "auto",
+        "compile": false,
+        "h3_tiling": "auto"
+      }
+    },
+    {
+      "id": 25,
+      "type": "SteppeUpscaleLatent",
+      "pos": [
+        850,
+        355
+      ],
+      "size": [
+        325,
+        222
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "upscaler",
+          "type": "STEPPE_UPSCALER",
+          "link": 3
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "title": "Upscale   /   2×",
+      "properties": {
+        "Node name for S&R": "SteppeUpscaleLatent",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        true,
+        false,
+        -1,
+        1,
+        0,
+        132,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "spatial": true,
+        "temporal": false,
+        "hff": -1,
+        "guidance": 1,
+        "steps": 0,
+        "seed": 132,
+        "control_after_generate": "fixed"
+      },
+      "color": "#584021",
+      "bgcolor": "#392e20"
+    },
+    {
+      "id": 27,
+      "type": "SteppeAyVAEDecode",
+      "pos": [
+        1295,
+        355
+      ],
+      "size": [
+        314,
+        665
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "ayvae",
+          "type": "AYVAE",
+          "link": 5
+        },
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            7
+          ]
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "title": "AyVAE Decode   /   RGB",
+      "properties": {
+        "Node name for S&R": "SteppeAyVAEDecode",
+        "cnr_id": "steppe",
+        "ver": "2.0.0"
+      },
+      "widgets_values": [
+        "high",
+        false,
+        true,
+        0,
+        false,
+        true,
+        ""
+      ],
+      "widgets_values_named": {
+        "effort": "high",
+        "decode_alpha": false,
+        "tiled": true,
+        "tile_size": 0,
+        "compile": false,
+        "preview": true,
+        "live_preview_dom": ""
+      },
+      "color": "#423553",
+      "bgcolor": "#30263e"
+    },
+    {
+      "id": 28,
+      "type": "SaveImage",
+      "pos": [
+        1654,
+        355
+      ],
+      "size": [
+        300,
+        665
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "Save   /   1280 × 1600",
+      "properties": {},
+      "widgets_values": [
+        "Steppe/lipstick_2x"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "Steppe/lipstick"
+      }
+    },
+    {
+      "id": 29,
+      "type": "MarkdownNote",
+      "pos": [
+        395,
+        648
+      ],
+      "size": [
+        330,
+        219
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Input image",
+      "properties": {},
+      "widgets_values": [
+        "Open the [sample PNG](https://huggingface.co/TensorForger/Steppe-AyVAE-2D/resolve/main/examples/steppe_lipstick.png) in **Load Image** or use your own RGB file. The larger photo on the model card is for comparison.\n\nCropped and resized from [Axis-V1](https://huggingface.co/datasets/refine-axis/axis-v1_1k/blob/main/Human_Photo/human_075.jpg) by refine-axis · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)."
+      ],
+      "widgets_values_named": {
+        "text": "Open the [sample PNG](https://huggingface.co/TensorForger/Steppe-AyVAE-2D/resolve/main/examples/steppe_lipstick.png) in **Load Image** or use your own RGB file. The larger photo on the model card is for comparison.\n\nCropped and resized from [Axis-V1](https://huggingface.co/datasets/refine-axis/axis-v1_1k/blob/main/Human_Photo/human_075.jpg) by refine-axis · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)."
+      },
+      "color": "#2c353f",
+      "bgcolor": "#21272f"
+    },
+    {
+      "id": 30,
+      "type": "MarkdownNote",
+      "pos": [
+        803,
+        765
+      ],
+      "size": [
+        419,
+        164
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Steppe 2.0",
+      "properties": {},
+      "widgets_values": [
+        "The loaders fetch weights on first use. Switch **effort** to **medium** for a faster decode. For model-selected detail, set **hff** to **-1**."
+      ],
+      "widgets_values_named": {
+        "text": "The loaders fetch weights on first use. Switch **effort** to **medium** for a faster decode. For model-selected detail, set **hff** to **-1**."
+      },
+      "color": "#2c353f",
+      "bgcolor": "#21272f"
+    },
+    {
+      "id": 31,
+      "type": "MarkdownNote",
+      "pos": [
+        1297,
+        142
+      ],
+      "size": [
+        638,
+        118
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Saving the result",
+      "properties": {},
+      "widgets_values": [
+        "The RGB path skips opacity encoding. If you switch to a transparent PNG, connect the mask and enable **encode_alpha** and **decode_alpha**."
+      ],
+      "widgets_values_named": {
+        "text": "The RGB path skips opacity encoding. If you switch to a transparent PNG, connect the mask and enable **encode_alpha** and **decode_alpha**."
+      },
+      "color": "#2c353f",
+      "bgcolor": "#21272f"
+    }
+  ],
+  "links": [
+    [
+      1,
+      20,
+      0,
+      12,
+      0,
+      "AYVAE"
+    ],
+    [
+      2,
+      16,
+      0,
+      12,
+      1,
+      "IMAGE"
+    ],
+    [
+      3,
+      24,
+      0,
+      25,
+      0,
+      "STEPPE_UPSCALER"
+    ],
+    [
+      4,
+      12,
+      0,
+      25,
+      1,
+      "LATENT"
+    ],
+    [
+      5,
+      20,
+      0,
+      27,
+      0,
+      "AYVAE"
+    ],
+    [
+      6,
+      25,
+      0,
+      27,
+      1,
+      "LATENT"
+    ],
+    [
+      7,
+      27,
+      0,
+      28,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "01   /   RGB image → AyVAE",
+      "color": "#567ba2",
+      "bounding": [
+        0,
+        0,
+        755,
+        1060
+      ],
+      "font_size": 25,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "02   /   Upscale 2×",
+      "color": "#b98439",
+      "bounding": [
+        795,
+        0,
+        435,
+        642
+      ],
+      "font_size": 25,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "03   /   Save RGB",
+      "color": "#8d72a9",
+      "bounding": [
+        1270,
+        0,
+        710,
+        1060
+      ],
+      "font_size": 25,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.75,
+      "offset": [
+        220,
+        155
+      ]
+    },
+    "linkExtensions": [
+      {
+        "id": 5,
+        "parentId": 2
+      }
+    ],
+    "reroutes": [
+      {
+        "id": 1,
+        "pos": [
+          780,
+          58
+        ],
+        "linkIds": [
+          5
+        ]
+      },
+      {
+        "id": 2,
+        "parentId": 1,
+        "pos": [
+          1255,
+          58
+        ],
+        "linkIds": [
+          5
+        ]
+      }
+    ],
+    "frontendVersion": "1.59.11"
+  },
+  "version": 0.4
+}

@@ -1,7 +1,7 @@
 [project]
 name = "steppe"
-version = "1.4.1"
-description = "Steppe generative latent upscalers: 2x resolution and 2x frame rate in latent space for Wan 2.1 / Wan 2.2 14B / Qwen-Image, FLUX.2 / MOSS-Image and MiniMax-H3 video latents, decoded directly by the VAE, no extra sampling pass. Experimental latent translator: MiniMax-H3-Image latents to FLUX.2 latents."
+version = "2.0.0"
+description = "Steppe 2.0: AyVAE RGBA image VAE (tiled encode / decode, opacity, three decoder efforts) and generative latent upscalers: 2x resolution and 2x frame rate in latent space for Wan 2.1 / Wan 2.2 14B / Qwen-Image, FLUX.2 / MOSS-Image and MiniMax-H3 video latents, decoded directly by the VAE, no extra sampling pass. 2x AyVAE upscaling, eleven image translators to AyVAE and MiniMax-H3-Image to FLUX.2 translation."
 license = { file = "LICENSE" }
 readme = "README.md"
 requires-python = ">=3.10"
@@ -12,7 +12,7 @@ dependencies = [
 classifiers = [
     "Operating System :: OS Independent",
 ]
-keywords = ["comfyui", "latent upscaler", "upscaling", "super-resolution", "frame interpolation", "wan", "qwen-image", "flux", "flux.2", "moss-image", "minimax-h3", "latent translator"]
+keywords = ["comfyui", "vae", "ayvae", "rgba", "alpha", "transparency", "tiled vae", "latent upscaler", "upscaling", "super-resolution", "frame interpolation", "wan", "qwen-image", "flux", "flux.2", "moss-image", "minimax-h3", "latent translator"]
 
 [project.optional-dependencies]
 standalone = ["torch>=2.5"]
@@ -23,6 +23,8 @@ Models = "https://huggingface.co/TensorForger/Steppe-Wan2.1"
 "Models FLUX.2" = "https://huggingface.co/TensorForger/Steppe-Flux.2"
 "Models H3 Video" = "https://huggingface.co/TensorForger/Steppe-H3-Video"
 "Models H3 to FLUX.2" = "https://huggingface.co/TensorForger/Steppe-H3-to-Flux.2"
+"Models AyVAE" = "https://huggingface.co/TensorForger/AyVAE-2D"
+"AyVAE Upscalers" = "https://huggingface.co/TensorForger/Steppe-AyVAE-2D"
 "Bug Tracker" = "https://github.com/TensorForger/ComfyUI-Steppe/issues"
 
 [tool.comfy]
