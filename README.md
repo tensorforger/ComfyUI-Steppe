@@ -4,9 +4,9 @@
 
 Steppe doubles image resolution in latent space. Run the generator once, upscale its final sample and decode. Two passes give 4× without another prompt or a high-resolution diffusion pass. For video, Steppe can also double the frame rate.
 
-[![Ming-Image 0.2 Design, 1024 × 1344 → 4096 × 5376 with transparency. Bicubic and Steppe crops show the eye, feathers and berries.](https://raw.githubusercontent.com/tensorforger/tensorforger/main/assets/steppe2/kingfisher.jpg)](https://raw.githubusercontent.com/tensorforger/tensorforger/main/assets/steppe2/kingfisher.png)
+[![Introducing Steppe 2.0. Matching crops compare fine lettering and glowing cactus petals at 4× with bicubic and Steppe upscaling.](https://huggingface.co/spaces/TensorForger/Steppe-2-Gallery/resolve/main/hero/steppe_hero.jpg)](https://huggingface.co/spaces/TensorForger/Steppe-2-Gallery/resolve/main/hero/steppe_hero.png)
 
-**Ming-Image 0.2 Design → AyVAE → 4× RGBA.** [Workflow JSON](example_workflows/ming_image_0_2_to_ayvae_4x.json) · [Full comparison PNG with workflow](https://huggingface.co/TensorForger/Steppe-Ming0.2-to-AyVAE-2D/resolve/main/assets/kingfisher.png) · [Try Steppe in your browser](https://huggingface.co/spaces/TensorForger/Steppe)
+**896 × 1152 → 3584 × 4608.** Steppe upscaled the entire poster, including the lettering. [Input PNG](https://huggingface.co/spaces/TensorForger/Steppe-2-Gallery/resolve/main/hero/steppe_poster.png) · [500M base workflow](https://huggingface.co/spaces/TensorForger/Steppe-2-Gallery/resolve/main/hero/steppe_hero_4x.json) · [Compact workflow used for the 2 GB test](https://huggingface.co/spaces/TensorForger/Steppe-2-Gallery/resolve/main/hero/steppe_hero_compact.json)
 
 **New in 2.0** · [AyVAE-2D](https://huggingface.co/TensorForger/AyVAE-2D) adds RGB and transparent image encoding, three decoders, four [2× upscalers](https://huggingface.co/TensorForger/Steppe-AyVAE-2D) and [11 translators](#supported-models) for existing generators. Start with an image file or a sampler output. The [1.x models](#steppe-1x) still work directly with FLUX.2, Wan 2.1 and MiniMax-H3 video latents.
 
@@ -51,6 +51,10 @@ Open **Templates → Extensions → Steppe** in ComfyUI or drag a downloaded JSO
 - **At the original size** · [Compare both translators](example_workflows/flux_2_klein_compare_ayvae_1x.json) or [compare the three AyVAE decoders](example_workflows/ayvae_compare_decoders_rgba.json). The branches share one input latent.
 
 [![Ming-Image workflow in ComfyUI. The upper branch translates, upscales twice and decodes with alpha. The lower branch saves the original.](https://raw.githubusercontent.com/tensorforger/tensorforger/main/assets/steppe2/ming_workflow.jpg)](https://raw.githubusercontent.com/tensorforger/tensorforger/main/assets/steppe2/ming_workflow.jpg)
+
+[![Ming-Image 0.2 Design, 1024 × 1344 → 4096 × 5376 with transparency. Bicubic and Steppe crops show the eye, feathers and berries.](https://raw.githubusercontent.com/tensorforger/tensorforger/main/assets/steppe2/kingfisher.jpg)](https://raw.githubusercontent.com/tensorforger/tensorforger/main/assets/steppe2/kingfisher.png)
+
+**Ming-Image 0.2 Design → AyVAE → 4× RGBA.** [Workflow JSON](example_workflows/ming_image_0_2_to_ayvae_4x.json) · [Full comparison PNG with workflow](https://huggingface.co/TensorForger/Steppe-Ming0.2-to-AyVAE-2D/resolve/main/assets/kingfisher.png) · [Try Steppe in your browser](https://huggingface.co/spaces/TensorForger/Steppe)
 
 ## Route map
 
